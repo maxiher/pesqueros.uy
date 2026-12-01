@@ -1016,10 +1016,13 @@
         "enganche": 3,
         "mejorViento": "SE",
         "nivel": 3,
-        "portada": "Fotos/pesqueros/balnearioSolis.webp",
+        "portada": "Fotos/pesqueros/balneario-solis.webp",
         "imagenes": [
             "Fotos/pesqueros/BalnearioSolis2.webp",
-            "Fotos/pesqueros/balnearioSolis.webp"
+            "Fotos/pesqueros/balnearioSolis.webp",
+            "Fotos/pesqueros/balneario-solis-2.webp",
+            "Fotos/pesqueros/balneario-solis-3.webp",
+            "Fotos/pesqueros/balneario-solis.webp"
         ],
         "especies": [
             {
@@ -1088,12 +1091,18 @@
         "nivel": 4,
         "portada": "Fotos/pesqueros/BellaVista2.webp",
         "imagenes": [
+            "Fotos/pesqueros/bella-vista-1.webp",
+            "Fotos/pesqueros/bella-vista-2.webp",
+            "Fotos/pesqueros/bella-vista-3.webp",
+            "Fotos/pesqueros/bella-vista-4.webp",
+            "Fotos/pesqueros/bella-vista-5.webp",
             "Fotos/pesqueros/BellaVista5.webp",
             "Fotos/pesqueros/BellaVista.webp",
             "Fotos/pesqueros/BellaVista2.webp",
             "Fotos/pesqueros/BellaVista3.webp",
-            "Fotos/pesqueros/BellaVista4.webp",
-            "Fotos/pesqueros/bellaVistaPortada.webp"
+            "Fotos/pesqueros/BellaVista4.webp"
+            
+            
         ],
         "especies": [
             {
@@ -1146,15 +1155,20 @@
         "nivel": 4,
         "portada": "Fotos/pesqueros/playaVerde.webp",
         "imagenes": [
+            "Fotos/pesqueros/playaVerde6.webp",
+            "Fotos/pesqueros/playaVerde9.webp",
             "Fotos/pesqueros/playaVerde1.webp",
+            "Fotos/pesqueros/playaVerde8.webp",
             "Fotos/pesqueros/playaVerde.webp",
             "Fotos/pesqueros/playaVerde3.webp",
-            "Fotos/pesqueros/playaVerde4.webp"
+            "Fotos/pesqueros/playaVerde7.webp",
+            "Fotos/pesqueros/playaVerde4.webp",
+            "Fotos/pesqueros/playaVerde5.webp"
         ],
         "especies": [
             {
                 "id": "burriqueta",
-                "nivel": 4
+                "nivel": 2
             },
             {
                 "id": "brotola",
@@ -1215,9 +1229,14 @@
         "portada":"Fotos/pesqueros/Piria2.webp",
         "imagenes": [
             "Fotos/pesqueros/Piria2.webp",
+            "Fotos/pesqueros/Piria4.webp",
             "Fotos/pesqueros/piria3.webp",
+            "Fotos/pesqueros/piria5.webp",
             "Fotos/pesqueros/PuertoPiria.webp",
-            "Fotos/pesqueros/EscolleraPiria.webp"
+            "Fotos/pesqueros/EscolleraPiria.webp",
+            "Fotos/pesqueros/piria6.webp",
+            "Fotos/pesqueros/piria7.webp",
+            "Fotos/pesqueros/piria8.webp"
         ],
         "especies": [
             {
@@ -1281,17 +1300,19 @@
         "enganche": 4,
         "mejorViento": "E",
         "nivel": 5,
-        "portada": "Fotos/pesqueros/PuntaColorada.webp",
+        "portada": "Fotos/pesqueros/punta-colorada-1.webp",
         "imagenes": [
-            "Fotos/pesqueros/PuntaColorada.webp",
+            
             "Fotos/pesqueros/PuntaColorada2.webp",
-            "Fotos/pesqueros/PuntaColorada3.webp",
+            "Fotos/pesqueros/punta-colorada-2.webp",
             "Fotos/pesqueros/PuntaColorada4.webp",
+            "Fotos/pesqueros/punta-colorada-1.webp",
             "Fotos/pesqueros/PuntaColorada5.webp",
             "Fotos/pesqueros/PuntaColorada6.webp",
+            "Fotos/pesqueros/PuntaColorada9.webp",
             "Fotos/pesqueros/PuntaColorada7.webp",
             "Fotos/pesqueros/PuntaColorada8.webp",
-            "Fotos/pesqueros/PuntaColorada9.webp"
+            "Fotos/pesqueros/PuntaColorada10.webp"
         ],
         "especies": [
             {
@@ -1356,8 +1377,14 @@
         "nivel": 4,
         "portada":"Fotos/pesqueros/PuntaNegra.webp",
         "imagenes": [
+            "Fotos/pesqueros/PuntaNegra5.webp",
             "Fotos/pesqueros/PuntaNegra.webp",
-            "Fotos/pesqueros/PuntaNegra2.webp"
+            "Fotos/pesqueros/PuntaNegra2.webp",
+            "Fotos/pesqueros/PuntaNegra3.webp",
+            "Fotos/pesqueros/PuntaNegra6.webp",
+            "Fotos/pesqueros/PuntaNegra7.webp",
+            "Fotos/pesqueros/PuntaNegra4.webp",
+            "Fotos/pesqueros/PuntaNegra8.webp"
         ],
         "especies": [
             {
