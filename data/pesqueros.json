@@ -590,8 +590,10 @@
             "Fotos/pesqueros/BajadaDelCholo3.webp",
             "Fotos/pesqueros/BajadaDelCholo4.webp",
             "Fotos/pesqueros/IslaAtlantida.webp",
+            "Fotos/pesqueros/islaAtlantida1.webp",
             "Fotos/pesqueros/IslaAtlantida2.webp",
             "Fotos/pesqueros/IslaAtlantida3.webp",
+            "Fotos/pesqueros/islaAtlantida4.webp",
             "Fotos/pesqueros/EspañolaAtlantida.webp",
             "Fotos/pesqueros/MuellePiedraLisa.webp"
 
@@ -657,7 +659,9 @@
         "imagenes": [
             "Fotos/pesqueros/LasToscas.webp",
             "Fotos/pesqueros/LasToscas2.webp",
-            "Fotos/pesqueros/ParqueDelPlata.webp"
+            "Fotos/pesqueros/ParqueDelPlata.webp",
+            "Fotos/pesqueros/ParqueDelPlata2.webp",
+            "Fotos/pesqueros/BocaSolisChico.webp"
 
         ],
         "especies": [
@@ -848,15 +852,23 @@
         "nivel": 3,
         "portada": "Fotos/pesqueros/SantaLuciaDelEste3.webp",
         "imagenes": [
+            "Fotos/pesqueros/Guazuvira.webp",
+            "Fotos/pesqueros/Guazuvira1.webp",
+            "Fotos/pesqueros/Guazuvira3.webp",
             "Fotos/pesqueros/SanLuis.webp",
             "Fotos/pesqueros/SanLuis1.webp",
+            "Fotos/pesqueros/laTuna.webp",
+            "Fotos/pesqueros/laTuna1.webp",
             "Fotos/pesqueros/SantaLuciaDelEste.webp",
             "Fotos/pesqueros/SantaLuciaDelEste1.webp",
             "Fotos/pesqueros/SantaLuciaDelEste2.webp",
             "Fotos/pesqueros/SantaLuciaDelEste3.webp",
+            "Fotos/pesqueros/araminda2.webp",
             "Fotos/pesqueros/Araminda.webp",
             "Fotos/pesqueros/araminda3.webp",
-            "Fotos/pesqueros/araminda5.webp"
+            "Fotos/pesqueros/araminda5.webp",
+            "Fotos/pesqueros/araminda1.webp"
+            
         ],
         "especies": [
             {
@@ -930,6 +942,8 @@
             "Fotos/pesqueros/CuchillaAlta1.webp",
             "Fotos/pesqueros/CuchillaAlta2.webp",
             "Fotos/pesqueros/CuchillaAlta3.webp",
+            "Fotos/pesqueros/cuchillaAlta5.webp",
+            "Fotos/pesqueros/cuchillaAlta4.webp",
             "Fotos/pesqueros/paraisoSuizo.webp",
             "Fotos/pesqueros/BalnearioArgentino.webp"
         ],
@@ -1018,11 +1032,13 @@
         "nivel": 3,
         "portada": "Fotos/pesqueros/balneario-solis.webp",
         "imagenes": [
+            "Fotos/pesqueros/bella-vista.webp",
             "Fotos/pesqueros/BalnearioSolis2.webp",
             "Fotos/pesqueros/balnearioSolis.webp",
             "Fotos/pesqueros/balneario-solis-2.webp",
             "Fotos/pesqueros/balneario-solis-3.webp",
-            "Fotos/pesqueros/balneario-solis.webp"
+            "Fotos/pesqueros/balneario-solis.webp",
+            "Fotos/pesqueros/SolisBellaVista.webp"
         ],
         "especies": [
             {
@@ -1229,9 +1245,10 @@
         "portada":"Fotos/pesqueros/Piria2.webp",
         "imagenes": [
             "Fotos/pesqueros/Piria2.webp",
-            "Fotos/pesqueros/Piria4.webp",
+            "Fotos/pesqueros/piria4.webp",
             "Fotos/pesqueros/piria3.webp",
             "Fotos/pesqueros/piria5.webp",
+            "Fotos/pesqueros/MansaPiriapolis.webp",
             "Fotos/pesqueros/PuertoPiria.webp",
             "Fotos/pesqueros/EscolleraPiria.webp",
             "Fotos/pesqueros/piria6.webp",
@@ -1309,7 +1326,7 @@
             "Fotos/pesqueros/punta-colorada-1.webp",
             "Fotos/pesqueros/PuntaColorada5.webp",
             "Fotos/pesqueros/PuntaColorada6.webp",
-            "Fotos/pesqueros/PuntaColorada9.webp",
+            "Fotos/pesqueros/puntaColorada9.webp",
             "Fotos/pesqueros/PuntaColorada7.webp",
             "Fotos/pesqueros/PuntaColorada8.webp",
             "Fotos/pesqueros/PuntaColorada10.webp"
@@ -1377,14 +1394,14 @@
         "nivel": 4,
         "portada":"Fotos/pesqueros/PuntaNegra.webp",
         "imagenes": [
-            "Fotos/pesqueros/PuntaNegra5.webp",
+            "Fotos/pesqueros/puntaNegra5.webp",
             "Fotos/pesqueros/PuntaNegra.webp",
             "Fotos/pesqueros/PuntaNegra2.webp",
-            "Fotos/pesqueros/PuntaNegra3.webp",
-            "Fotos/pesqueros/PuntaNegra6.webp",
-            "Fotos/pesqueros/PuntaNegra7.webp",
-            "Fotos/pesqueros/PuntaNegra4.webp",
-            "Fotos/pesqueros/PuntaNegra8.webp"
+            "Fotos/pesqueros/puntaNegra3.webp",
+            "Fotos/pesqueros/puntaNegra6.webp",
+            "Fotos/pesqueros/puntaNegra7.webp",
+            "Fotos/pesqueros/puntaNegra4.webp",
+            "Fotos/pesqueros/puntaNegra8.webp"
         ],
         "especies": [
             {
@@ -1517,6 +1534,7 @@
         "nivel": 5,
         "portada": "Fotos/pesqueros/PuntaBallena.webp",
         "imagenes": [
+            "Fotos/pesqueros/puntaBallena1.webp",
             "Fotos/pesqueros/PuntaBallena3.webp",
             "Fotos/pesqueros/PuntaBallena2.webp",
             "Fotos/pesqueros/PuntaBallena4.webp"
@@ -1635,10 +1653,16 @@
         "portada": "Fotos/pesqueros/MansaPuntaDelEste.webp",
         "imagenes": [
             "Fotos/pesqueros/MansaPuntaDelEste.webp",
+            "Fotos/pesqueros/piedraDelChileno.webp",
+            "Fotos/pesqueros/piedraDelChileno2.webp",
+            "Fotos/pesqueros/piedraDelChileno3.webp",
             "Fotos/pesqueros/MansaPuntaDelEste2.webp",
             "Fotos/pesqueros/MansaPDE.webp",
+            "Fotos/pesqueros/PuertoPuntadelEste3.webp",
+            "Fotos/pesqueros/puntaDelEste.webp",
             "Fotos/pesqueros/LaBarra.webp",
             "Fotos/pesqueros/LaBarra2.webp",
+            "Fotos/pesqueros/ArroyoMaldonado.webp",
             "Fotos/pesqueros/LaBarra3.webp"
         ],
         "especies": [
@@ -1718,7 +1742,8 @@
         "imagenes": [
             "Fotos/pesqueros/manantiales.webp",
             "Fotos/pesqueros/SantaMonica.webp",
-            "Fotos/pesqueros/BuenosAires.webp"
+            "Fotos/pesqueros/BuenosAires.webp",
+            "Fotos/pesqueros/elchorro.webp"
         ],
         "especies": [
             {
@@ -1851,6 +1876,7 @@
         "nivel": 3,
         "portada": "Fotos/pesqueros/LasGarzas2.webp",
         "imagenes": [
+           "Fotos/pesqueros/QuizaLasGarzas4.webp", 
             "Fotos/pesqueros/LasGarzas2.webp"
         ],
         "especies": [
@@ -1907,7 +1933,13 @@
             "Fotos/pesqueros/laPaloma.webp",
             "Fotos/pesqueros/laPaloma1.webp",
             "Fotos/pesqueros/LaPedrera.webp",
-            "Fotos/pesqueros/LaPedrera.webp"
+            "Fotos/pesqueros/LaPedrera.webp",
+            "Fotos/pesqueros/BahiaChicaLaPaloma.webp",
+            "Fotos/pesqueros/EscoLaPaloma.webp",
+            "Fotos/pesqueros/EscoLaPaloma2.webp",
+            "Fotos/pesqueros/EscolleraLaPaloma.webp",
+            "Fotos/pesqueros/FaroLaPaloma.webp",
+            "Fotos/pesqueros/LaBalconada.webp"
         ],
         "especies": [
             {
