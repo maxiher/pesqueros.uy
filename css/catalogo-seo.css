@@ -1,0 +1,28 @@
+.catalogo-enlaces {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #c9dbe4;
+  border-radius: .75rem;
+}
+
+.catalogo-enlaces h2 {
+  margin: 0 0 .75rem;
+}
+
+.catalogo-enlaces summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.catalogo-enlaces ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.catalogo-enlaces a {
+  color: #145272;
+  text-decoration: underline;
+}
