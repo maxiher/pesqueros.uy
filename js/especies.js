@@ -32,7 +32,7 @@ function crearCardEspecie(especie) {
 
       <p>${especie.habitat}</p>
 
-      <a href="especie.html?id=${especie.id}">
+      <a href="${rutaFicha("especie", especie.id)}">
         Ver especie
       </a>
     </div>

@@ -1,86 +1,53 @@
-const params = new URLSearchParams(window.location.search);
-const idTecnica = params.get("id");
+if (!document.documentElement.hasAttribute("data-ficha-estatica")) {
+  const id = new URLSearchParams(window.location.search).get("id");
 
-cargarVistaDatos({
-  contenido: ".detalle-tecnica",
-  cargando: "Cargando técnica...",
-  error: "No se pudo cargar la técnica.",
-  cargar: async () => {
-    if (!idTecnica) return { mensaje: "Técnica no encontrada.", enlace: "tecnicas.html" };
-    const data = await cargarJSON("./data/tecnicas.json");
-    if (!Array.isArray(data)) throw new Error("Formato de datos inválido");
+  cargarVistaDatos({
+    contenido: ".detalle-tecnica",
+    cargando: "Cargando técnica...",
+    error: "No se pudo cargar la técnica.",
+    cargar: async () => {
+      const noEncontrada = { mensaje: "Técnica no encontrada.", enlace: "tecnicas.html" };
+      if (!id) return noEncontrada;
+      const tecnicas = await cargarJSON("./data/tecnicas.json");
+      if (!Array.isArray(tecnicas)) throw new Error("Formato de datos inválido");
 
+      const tecnica = tecnicas.find(item => item.id === id);
+      if (!tecnica) return noEncontrada;
+      renderTecnica(tecnica);
+    }
+  });
+}
 
-        const tecnica = data.find(
-            tecnica => tecnica.id === idTecnica
-        );
+function renderTecnica(tecnica) {
+  document.title = `${tecnica.nombre} | PesquerosUY`;
 
-        if (!tecnica) {
-            return { mensaje: "Técnica no encontrada.", enlace: "tecnicas.html" };
-        }
-        document.getElementById("equipo-recomendado").replaceChildren();
-        document.getElementById("galeria-tecnica").replaceChildren();
-        document.getElementById("seccion-galeria").hidden = true;
+  const imagen = document.getElementById("imagen-tecnica");
+  imagen.src = tecnica.portada;
+  imagen.alt = tecnica.nombre;
+  document.getElementById("nombre-tecnica").textContent = tecnica.nombre;
+  document.getElementById("descripcion-tecnica").textContent = tecnica.descripcion;
 
-
-        // TÍTULO
-        document.title = `${tecnica.nombre} | PesquerosUY`;
-
-
-        // INFORMACIÓN PRINCIPAL
-        const imagen = document.getElementById("imagen-tecnica");
-
-        imagen.src = tecnica.portada;
-        imagen.alt = tecnica.nombre;
-
-        document.getElementById("nombre-tecnica").textContent =
-            tecnica.nombre;
-
-        document.getElementById("descripcion-tecnica").textContent =
-            tecnica.descripcion;
-
-
-        // EQUIPO RECOMENDADO
-        const contenedorEquipo =
-            document.getElementById("equipo-recomendado");
-
-        Object.values(tecnica.equipo_recomendado).forEach(equipo => {
-
-            const card = document.createElement("article");
-
-            card.classList.add("equipo-card");
-
-            card.innerHTML = `
-                <h3>${equipo.nombre}</h3>
-                <p>${equipo.detalle}</p>
-            `;
-
-            contenedorEquipo.appendChild(card);
-        });
-
-
-        // GALERÍA
-        if (tecnica.imagenes.length > 0) {
-
-            const seccionGaleria =
-                document.getElementById("seccion-galeria");
-
-            const galeria =
-                document.getElementById("galeria-tecnica");
-
-            seccionGaleria.hidden = false;
-
-            tecnica.imagenes.forEach(rutaImagen => {
-
-                const img = document.createElement("img");
-
-                img.src = rutaImagen;
-                img.alt = tecnica.nombre;
-
-                galeria.appendChild(img);
-            });
-        }
-
-
+  const equipoRecomendado = document.getElementById("equipo-recomendado");
+  equipoRecomendado.replaceChildren();
+  for (const equipo of Object.values(tecnica.equipo_recomendado)) {
+    const card = document.createElement("article");
+    card.className = "equipo-card";
+    const nombre = document.createElement("h3");
+    nombre.textContent = equipo.nombre;
+    const detalle = document.createElement("p");
+    detalle.textContent = equipo.detalle;
+    card.append(nombre, detalle);
+    equipoRecomendado.append(card);
   }
-});
+
+  const galeria = document.getElementById("galeria-tecnica");
+  galeria.replaceChildren();
+  document.getElementById("seccion-galeria").hidden = tecnica.imagenes.length === 0;
+  for (const ruta of tecnica.imagenes) {
+    const foto = document.createElement("img");
+    foto.src = ruta;
+    foto.alt = tecnica.nombre;
+    foto.loading = "lazy";
+    galeria.append(foto);
+  }
+}

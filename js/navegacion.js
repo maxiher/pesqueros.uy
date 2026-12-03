@@ -68,7 +68,7 @@ document.addEventListener("click", evento => {
     }
     if (!anterior) return;
     const url = new URL(anterior);
-    const sitio = new URL(".", window.location.href);
+    const sitio = new URL(".", document.baseURI);
     if (url.origin !== sitio.origin || !url.pathname.startsWith(sitio.pathname)) return;
     evento.preventDefault();
     history.back();

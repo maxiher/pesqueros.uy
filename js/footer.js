@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const anio = new Date().getFullYear();
 
+    const inicio = document.documentElement.hasAttribute("data-fichas-estaticas") ? "/" : "index.html";
     footerContainer.innerHTML = `
         <footer class="site-footer">
             <div class="footer-inner">
@@ -31,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <nav class="footer-nav" aria-label="Navegación del pie de página">
                         <h2>Explorar</h2>
                         <ul>
-                            <li><a href="index.html">Inicio</a></li>
+                            <li><a href="${inicio}">Inicio</a></li>
                             <li><a href="pesqueros.html">Pesqueros</a></li>
                             <li><a href="especies.html">Especies</a></li>
                             <li><a href="tecnicas.html">Técnicas y equipos</a></li>

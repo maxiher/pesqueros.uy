@@ -94,28 +94,34 @@ function crearIconoMarcadorPesca(estado) {
 }
 
 
-const params = new URLSearchParams(window.location.search);
-const slug = params.get("id");
+const datosMapa = document.getElementById("datos-mapa");
+if (datosMapa) {
+    iniciarFichaPesquero(JSON.parse(datosMapa.textContent));
+} else if (!document.documentElement.hasAttribute("data-ficha-estatica")) {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("id");
 
-cargarVistaDatos({
-    contenido: "#pesquero-contenido",
-    cargando: "Cargando pesquero...",
-    error: "No se pudieron cargar los datos del pesquero.",
-    cargar: async () => {
-        if (!slug) return { mensaje: "Pesquero no encontrado.", enlace: "pesqueros.html" };
-        const [pesqueros, datosEspecies] = await Promise.all([
-            cargarJSON("./data/pesqueros.json"),
-            cargarJSON("./data/especies.json")
-        ]);
-        if (!Array.isArray(pesqueros) || !Array.isArray(datosEspecies.especies)) {
-            throw new Error("Formato de datos inválido");
+    cargarVistaDatos({
+        contenido: "#pesquero-contenido",
+        cargando: "Cargando pesquero...",
+        error: "No se pudieron cargar los datos del pesquero.",
+        cargar: async () => {
+            if (!slug) return { mensaje: "Pesquero no encontrado.", enlace: "pesqueros.html" };
+            const [pesqueros, datosEspecies] = await Promise.all([
+                cargarJSON("./data/pesqueros.json"),
+                cargarJSON("./data/especies.json")
+            ]);
+            if (!Array.isArray(pesqueros) || !Array.isArray(datosEspecies.especies)) {
+                throw new Error("Formato de datos inválido");
+            }
+            const pesquero = pesqueros.find(p => p.slug === slug);
+            if (!pesquero) return { mensaje: "Pesquero no encontrado.", enlace: "pesqueros.html" };
+            const especiesPorId = new Map(datosEspecies.especies.map(especie => [especie.id, especie]));
+            renderPesquero(pesquero, especiesPorId);
+            iniciarFichaPesquero(pesquero);
         }
-        const pesquero = pesqueros.find(p => p.slug === slug);
-        if (!pesquero) return { mensaje: "Pesquero no encontrado.", enlace: "pesqueros.html" };
-        const especiesPorId = new Map(datosEspecies.especies.map(especie => [especie.id, especie]));
-        renderPesquero(pesquero, especiesPorId);
-    }
-});
+    });
+}
 
 function renderPesquero(pesquero, especiesPorId) {
     document.title = `${pesquero.nombre} | PesquerosUY`;
@@ -151,7 +157,8 @@ function renderPesquero(pesquero, especiesPorId) {
         ${pesquero.imagenes.map((imagen, index) => `
             <img
                 src="${imagen}"
-                alt="${pesquero.nombre}"
+                alt="${escaparTexto(pesquero.nombre)}"
+                loading="${index === 0 ? "eager" : "lazy"}"
                 class="carrusel-img ${index === 0 ? "activa" : ""}"
             >
         `).join("")}
@@ -165,7 +172,7 @@ function renderPesquero(pesquero, especiesPorId) {
 </div>
 </section>
 
-        <h1>${pesquero.nombre}</h1>
+        <h1>${escaparTexto(pesquero.nombre)}</h1>
 
         <section class="card-caracteristicas">
             <h2>Características</h2>
@@ -210,7 +217,7 @@ function renderPesquero(pesquero, especiesPorId) {
 
                 ${especie.tieneFicha ? `
   <a
-    href="especie.html?id=${especie.id}"
+    href="${rutaFicha("especie", especie.id)}"
     class="link-especie"
   >
     ${especie.nombre}
@@ -232,16 +239,21 @@ function renderPesquero(pesquero, especiesPorId) {
 <section class="card-ubicaciones">
     <h2>Ubicaciones</h2>
 
-    <div id="map"></div>
+    <div id="map" hidden></div>
 
     <div id="lista-ubicaciones"></div>
     <div id="referencias-pesca" class="referencias-pesca"></div>
 </section>
 
     `;
+
+}
+
+function iniciarFichaPesquero(pesquero) {
     iniciarCarrusel();
+    // Leaflet necesita medir el contenedor visible al crear el mapa.
     document.getElementById("pesquero-contenido").hidden = false;
-    iniciarMapa(pesquero);
+    if (typeof L !== "undefined") iniciarMapa(pesquero);
 }
 
 function crearEscala(nivel) {
@@ -341,6 +353,7 @@ function iniciarMapa(pesquero) {
         return;
     }
 
+    document.getElementById("map").hidden = false;
     const mapa = L.map("map");
     const marcadores = [];
 

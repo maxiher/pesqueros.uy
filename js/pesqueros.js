@@ -52,7 +52,7 @@ function renderResults(pesqueros, containerId = "results-container") {
 
     card.innerHTML = `
      <a
-        href="pesquero.html?id=${p.slug}"
+        href="${rutaFicha("pesquero", p.slug)}"
         class="link-pesquero"
     >
     <div class="card-pesquero">

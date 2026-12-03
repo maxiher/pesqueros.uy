@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    {
+      "source": "/pesquero.html",
+      "has": [{ "type": "query", "key": "id", "value": "(?<ficha>[a-z0-9áéíóúñ-]+)" }],
+      "destination": "/pesqueros/:ficha/",
+      "permanent": true
+    },
+    {
+      "source": "/especie.html",
+      "has": [{ "type": "query", "key": "id", "value": "(?<ficha>[a-z0-9_-]+)" }],
+      "destination": "/especies/:ficha/",
+      "permanent": true
+    },
+    {
+      "source": "/tecnica.html",
+      "has": [{ "type": "query", "key": "id", "value": "(?<ficha>[a-z0-9_-]+)" }],
+      "destination": "/tecnicas/:ficha/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    { "source": "/:seccion(pesqueros|especies|tecnicas)/:ficha/", "destination": "/:seccion/:ficha/index.html" },
+    { "source": "/pesqueros/departamento/:ficha/", "destination": "/pesqueros/departamento/:ficha/index.html" }
+  ]
+}

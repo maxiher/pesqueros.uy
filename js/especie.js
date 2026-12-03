@@ -1,95 +1,99 @@
 
 
-const params = new URLSearchParams(window.location.search);
-const idEspecie = params.get("id");
+if (!document.documentElement.hasAttribute("data-ficha-estatica")) {
+  const params = new URLSearchParams(window.location.search);
+  const idEspecie = params.get("id");
 
-cargarVistaDatos({
-  contenido: ".detalle-especie",
-  cargando: "Cargando especie...",
-  error: "No se pudo cargar la especie.",
-  cargar: async () => {
-    if (!idEspecie) return { mensaje: "Especie no encontrada.", enlace: "especies.html" };
-    const data = await cargarJSON("./data/especies.json");
-    if (!Array.isArray(data.especies)) throw new Error("Formato de datos inválido");
+  cargarVistaDatos({
+    contenido: ".detalle-especie",
+    cargando: "Cargando especie...",
+    error: "No se pudo cargar la especie.",
+    cargar: async () => {
+      if (!idEspecie) return { mensaje: "Especie no encontrada.", enlace: "especies.html" };
+      const data = await cargarJSON("./data/especies.json");
+      if (!Array.isArray(data.especies)) throw new Error("Formato de datos inválido");
 
 
-    const especie = data.especies.find(
-      especie => especie.id === idEspecie
-    );
+      const especie = data.especies.find(
+        especie => especie.id === idEspecie
+      );
 
-    if (!especie) return { mensaje: "Especie no encontrada.", enlace: "especies.html" };
-    const aviso = especie.aviso_pesca;
-    const reemplazaArreglo = ["conservacion", "prohibicion"].includes(aviso?.tipo);
-    // La dieta se conserva como dato biológico, sin recomendaciones de carnadas.
-    for (const id of ["metodos-pesca", "temporada", "interes-gastronomico"]) {
-      document.getElementById(id).closest("article").hidden = reemplazaArreglo;
+      if (!especie) return { mensaje: "Especie no encontrada.", enlace: "especies.html" };
+      renderEspecie(especie);
     }
-    document.getElementById("carnadas").hidden = reemplazaArreglo;
-    document.getElementById("carnadas").closest("article").querySelector("h2").textContent =
-      reemplazaArreglo ? "Alimentación" : "Carnadas";
-    document.getElementById("metodos-pesca").replaceChildren();
-    document.getElementById("carnadas").replaceChildren();
+  });
+}
 
-    document.title = `${especie.nombre_comun} | PesquerosUY`;
-
-    const imagen = document.getElementById("imagen-especie");
-
-    imagen.src = especie.imagen;
-    imagen.alt = especie.nombre_comun;
-
-    document.getElementById("nombre-especie").textContent = especie.nombre_comun;
-
-    document.getElementById("nombre-cientifico").textContent =
-      especie.nombre_cientifico;
-
-    document.getElementById("familia").textContent =
-      `Familia: ${especie.familia}`;
-
-    document.getElementById("descripcion").textContent =
-      especie.descripcion;
-
-    document.getElementById("habitat").textContent =
-      especie.habitat;
-
-    document.getElementById("temporada").textContent =
-      Temporadas.texto(especie.temporada);
-
-    document.getElementById("interes-gastronomico").textContent =
-      especie.interes_gastronomico;
-
-    document.getElementById("tallas").textContent =
-      `Promedio: ${especie.talla_promedio_cm} cm · Máxima: ${especie.talla_maxima_cm} cm`;
-
-    const contenedorMetodos = document.getElementById("metodos-pesca");
-    document.getElementById("combatividad").textContent =
-      especie.caracteristicas.combatividad;
-
-    if (!reemplazaArreglo) especie.metodos_de_pesca.forEach(metodo => {
-      const tag = document.createElement("span");
-      tag.classList.add("tag");
-      tag.textContent = metodo;
-
-      contenedorMetodos.appendChild(tag);
-    });
-
-
-    const contenedorCarnadas = document.getElementById("carnadas");
-    document.getElementById("dieta").textContent =
-      especie.caracteristicas.dieta;
-
-    if (!reemplazaArreglo) especie.carnadas.forEach(carnada => {
-      const tag = document.createElement("span");
-      tag.classList.add("tag");
-      tag.textContent = carnada;
-
-      contenedorCarnadas.appendChild(tag);
-    });
-
-    renderArreglo(especie.arreglo, aviso, reemplazaArreglo);
-
-
+function renderEspecie(especie) {
+  const aviso = especie.aviso_pesca;
+  const reemplazaArreglo = ["conservacion", "prohibicion"].includes(aviso?.tipo);
+  // La dieta se conserva como dato biológico, sin recomendaciones de carnadas.
+  for (const id of ["metodos-pesca", "temporada", "interes-gastronomico"]) {
+    document.getElementById(id).closest("article").hidden = reemplazaArreglo;
   }
-});
+  document.getElementById("carnadas").hidden = reemplazaArreglo;
+  document.getElementById("carnadas").closest("article").querySelector("h2").textContent =
+    reemplazaArreglo ? "Alimentación" : "Carnadas";
+  document.getElementById("metodos-pesca").replaceChildren();
+  document.getElementById("carnadas").replaceChildren();
+
+  document.title = `${especie.nombre_comun} | PesquerosUY`;
+
+  const imagen = document.getElementById("imagen-especie");
+
+  imagen.src = especie.imagen;
+  imagen.alt = especie.nombre_comun;
+
+  document.getElementById("nombre-especie").textContent = especie.nombre_comun;
+
+  document.getElementById("nombre-cientifico").textContent =
+    especie.nombre_cientifico;
+
+  document.getElementById("familia").textContent =
+    `Familia: ${especie.familia}`;
+
+  document.getElementById("descripcion").textContent =
+    especie.descripcion;
+
+  document.getElementById("habitat").textContent =
+    especie.habitat;
+
+  document.getElementById("temporada").textContent =
+    Temporadas.texto(especie.temporada);
+
+  document.getElementById("interes-gastronomico").textContent =
+    especie.interes_gastronomico;
+
+  document.getElementById("tallas").textContent =
+    `Promedio: ${especie.talla_promedio_cm} cm · Máxima: ${especie.talla_maxima_cm} cm`;
+
+  const contenedorMetodos = document.getElementById("metodos-pesca");
+  document.getElementById("combatividad").textContent =
+    especie.caracteristicas.combatividad;
+
+  if (!reemplazaArreglo) especie.metodos_de_pesca.forEach(metodo => {
+    const tag = document.createElement("span");
+    tag.classList.add("tag");
+    tag.textContent = metodo;
+
+    contenedorMetodos.appendChild(tag);
+  });
+
+
+  const contenedorCarnadas = document.getElementById("carnadas");
+  document.getElementById("dieta").textContent =
+    especie.caracteristicas.dieta;
+
+  if (!reemplazaArreglo) especie.carnadas.forEach(carnada => {
+    const tag = document.createElement("span");
+    tag.classList.add("tag");
+    tag.textContent = carnada;
+
+    contenedorCarnadas.appendChild(tag);
+  });
+
+  renderArreglo(especie.arreglo, aviso, reemplazaArreglo);
+}
 
 
 //Renderizado de Arreglo Recomendado

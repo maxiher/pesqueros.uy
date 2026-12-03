@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const inicio = document.documentElement.hasAttribute("data-fichas-estaticas") ? "/" : "index.html";
     const navbarContainer = document.getElementById("navbar-container");
 
     if (navbarContainer) {
@@ -9,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
         navbarContainer.innerHTML = `
             <div class="main-header">
                 <div class="logo-container">
-                    <a href="index.html">
+                    <a href="${inicio}">
                      <img src="Fotos/General/logoBlanco.webp" class="logo" alt="PesquerosUY — Inicio">
                     </a>
                 </div>
@@ -35,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         // Los detalles pertenecen a la misma sección que su listado.
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const currentPage = document.body.dataset.pagina || window.location.pathname.split('/').pop() || 'index.html';
         const sectionPages = {
             'pesqueros.html': 'pesqueros.html',
             'pesquero.html': 'pesqueros.html',

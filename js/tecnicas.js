@@ -15,7 +15,7 @@ cargarVistaDatos({
 
             card.classList.add("card-tecnica");
 
-            card.href = `tecnica.html?id=${tecnica.id}`;
+            card.href = `${rutaFicha("tecnica", tecnica.id)}`;
 
             card.innerHTML = `
                 <img

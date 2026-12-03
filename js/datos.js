@@ -95,3 +95,13 @@ function cargarVistaDatos({ cargar, contenido, cargando, error, estado = "estado
   }
   ejecutar();
 }
+
+// Las plantillas originales también se pueden abrir con Live Server.
+function rutaFicha(tipo, id) {
+  const segmento = encodeURIComponent(id);
+  if (!document.documentElement.hasAttribute("data-fichas-estaticas")) {
+    return `${tipo}.html?id=${segmento}`;
+  }
+  const seccion = { pesquero: "pesqueros", especie: "especies", tecnica: "tecnicas" }[tipo];
+  return `/${seccion}/${segmento}/`;
+}
