@@ -29,6 +29,12 @@ se conservó la caché de cinco minutos, invalidada al cambiar el día uruguayo.
 errores no se guardan. Máximo cuatro solicitudes simultáneas; el timeout de doce
 segundos comienza cuando la solicitud sale de la cola. Sin nuevas dependencias.
 
+Cada evaluación tiene además un límite total de quince segundos, incluida la cola.
+Al vencer se conservan los candidatos que ya pudieron evaluarse; las consultas
+pendientes mantienen su timeout individual. El cálculo devuelve `recomendados` y
+`condicionesEvaluadas`, para distinguir datos insuficientes de un pronóstico válido
+sin candidatos. Las tormentas cuentan como condiciones evaluadas.
+
 El selector de la home mantiene sus cuatro referencias costeras, sus estados de
 carga/error y la fase lunar independiente. No se modificó su código.
 
@@ -51,7 +57,10 @@ con fecha uruguaya, arreglos, estación única y «Todo el año».
 
 Para varios puntos se toma el menor puntaje. Se ordenan los candidatos, se aplican
 los filtros y la búsqueda y se muestran como máximo tres. Si quedan uno o dos,
-se muestran esos; sin candidatos se oculta toda la sección. No se modifica el
+se muestran esos. Sin candidatos o coincidencias de los filtros, se oculta la sección
+si se pudieron evaluar las condiciones. Si ninguna evaluación tuvo datos suficientes,
+se conserva el título y se muestra «No pudimos consultar las condiciones de hoy.
+Podés seguir explorando todos los pesqueros.». No se modifica el
 arreglo ni el orden de «Todos los pesqueros».
 
 El listado completo carga sin esperar a Open-Meteo y conserva sus nodos al terminar
@@ -59,6 +68,14 @@ la consulta de recomendaciones. Se revalidan cada cinco minutos, al cambiar de h
 (incluida medianoche), al volver a la pestaña o al restaurar la página. Se ocultan
 resultados viejos durante una nueva comprobación. Las respuestas de una evaluación
 anterior no pueden reemplazar la evaluación nueva.
+
+Durante la espera se muestran los emojis decorativos 🐟, 🎣 y 💨, alternados por CSS
+cada 800 ms; con movimiento reducido queda fijo el pez. Una guardia en el HTML
+retira el indicador después de quince segundos si el JavaScript de la página no
+llega a ejecutarse. Los errores de JSON conservan su mensaje y «Reintentar».
+
+En móvil las recomendaciones usan una fila horizontal de tarjetas compactas.
+No se reserva espacio para tres tarjetas ni se fuerza el scroll del visitante.
 
 El aviso visible enlaza https://www.inumet.gub.uy/alerta y dice:
 
@@ -69,7 +86,8 @@ La clasificación no representa una probabilidad de captura ni garantiza segurid
 
 ## Datos conservados y limitaciones
 
-Los JSON permanecen intactos. Hay coordenadas fuera de Uruguay, por ejemplo
+Se corrigió únicamente la mayúscula de `Fotos/pesqueros/PuntaColorada9.webp` en
+los datos de pesqueros. Las coordenadas se conservan. Hay valores fuera de Uruguay, por ejemplo
 `-24.031446` en «El Cabito», Punta del Diablo, y `-34909235` en Puerto del Buceo.
 Se omiten los pesqueros afectados; no se adivinan coordenadas.
 
@@ -80,14 +98,24 @@ utilizan las coordenadas de los pesqueros.
 
 ## Pruebas
 
-Ejecutar `node --test tests/recomendaciones.test.cjs` (sin instalar paquetes).
+Ejecutar `npm test` después de instalar las dependencias con `npm ci`.
 Incluye lluvia intensa, chubascos, viento fuerte, ráfagas, cada código de tormenta,
 todos excluidos, errores, datos insuficientes, temporadas, conservación, puntajes,
-orden, filtros antes del límite, deduplicación, caché y concurrencia.
+orden, filtros antes del límite, deduplicación, caché y concurrencia. También cubre
+el límite total con resultados parciales, el aviso, fallos de JavaScript y la
+recuperación de JSON con «Reintentar».
 
 Verificado en Chrome sin interfaz con respuestas Open-Meteo simuladas y navegador
 en Asia/Tokyo: sección activa con lluvia intensa, viento de 80 km/h y ráfagas de
 120 km/h; máximo de tres; filtros, búsqueda y paginación; orden y nodos del listado
 general conservados; sin consultas duplicadas; sin desbordamiento a 320, 390 y
-1280 px. Cada código de tormenta, los errores HTTP y las horas faltantes ocultan
-toda la sección sin impedir usar el listado. No hubo excepciones JavaScript.
+1280 px. En la comprobación para este PR, las tormentas ocultan la sección;
+los fallos totales, datos insuficientes y timeout muestran el aviso; los fallos
+parciales conservan las tarjetas válidas. Se verificó también un 503 de
+`pesqueros.js` y la recuperación de un JSON con «Reintentar».
+
+Con pronóstico demorado a 390 px, la llegada de tres recomendaciones desplazó
+«Todos los pesqueros» 67 px; la tarjeta que ya estaba visible mantuvo su posición
+(0 px), sin llamadas de la aplicación a `scrollTo`. El build servido respondió
+200 en `/favicon.png` y en la foto corregida de Punta Colorada. No hubo excepciones
+JavaScript en los escenarios comprobados.

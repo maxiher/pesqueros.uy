@@ -118,6 +118,7 @@ const fichasTecnicas = tecnicas.map(tecnica => [tecnica.nombre, ruta("tecnicas",
 
 fs.rmSync(salida, { recursive: true, force: true });
 fs.mkdirSync(salida);
+fs.copyFileSync(path.join(raiz, "favicon.png"), path.join(salida, "favicon.png"));
 for (const carpeta of ["css", "js", "data", "Fotos", "video"]) {
   fs.cpSync(path.join(raiz, carpeta), path.join(salida, carpeta), { recursive: true });
 }
