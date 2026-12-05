@@ -128,6 +128,7 @@
         </span>
         <p>Analizando condiciones</p>
       </div>
+      <p id="recomendados-aviso" role="status" hidden>No pudimos consultar las condiciones de hoy. Podés seguir explorando todos los pesqueros.</p>
       <p class="recomendados-nota" hidden>Recomendaciones orientativas según especies, viento y pronóstico.
         Consultá las <a href="https://www.inumet.gub.uy/alerta" target="_blank" rel="noopener noreferrer">advertencias de INUMET</a>
         y las condiciones del mar antes de salir.</p>
@@ -155,6 +156,13 @@
   <!-- FOOTER -->
   <div id="footer-container"></div>
 
+  <script>
+    // También termina la espera si pesqueros.js no llega a cargar o ejecutar.
+    window.esperaScriptsPesqueros = setTimeout(() => {
+      document.getElementById('recomendados-carga').hidden = true;
+      document.getElementById('recomendados-aviso').hidden = false;
+    }, 15000);
+  </script>
   <script src="js/datos.js"></script>
   <script src="js/navegacion.js"></script>
   <script src="js/temporadas.js"></script>

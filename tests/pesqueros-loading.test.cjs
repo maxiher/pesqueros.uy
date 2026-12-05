@@ -43,7 +43,10 @@ function pagina(t, fetch = responderJSON) {
   const consultas = [];
   window.Recomendaciones = { calcular: () => {
     const consulta = pendientes();
-    consultas.push(consulta);
+    consultas.push({
+      resolver: (recomendados, condicionesEvaluadas = true) => consulta.resolver({ recomendados, condicionesEvaluadas }),
+      rechazar: consulta.rechazar
+    });
     return consulta.promesa;
   } };
   const temporizadores = new Map();
@@ -53,6 +56,8 @@ function pagina(t, fetch = responderJSON) {
     return idTemporizador;
   };
   window.clearTimeout = id => temporizadores.delete(id);
+  const guardia = [...document.scripts].find(script => script.textContent.includes('window.esperaScriptsPesqueros'));
+  vm.runInContext(guardia.textContent, dom.getInternalVMContext());
   const obtener = selector => document.querySelector(selector);
   const nombres = selector => [...document.querySelectorAll(`${selector} h3`)].map(nodo => nodo.textContent);
   const cambiar = (selector, valor, evento = 'change') => {
@@ -205,7 +210,7 @@ test('las consultas obsoletas no quitan la carga ni reemplazan la respuesta vige
   p.document.dispatchEvent(new p.window.Event('visibilitychange'));
   p.consultas[4].resolver(pesqueros.slice(1));
   await procesar();
-  p.consultas[3].resolver([]);
+  p.consultas[3].resolver([], false);
   await procesar();
   assert.equal(p.obtener('#recomendados-carga').hidden, true);
   assert.deepEqual(p.nombres('#recomendados-container'), ['Rambla B', 'Rambla C', 'Rambla D']);
@@ -218,7 +223,45 @@ test('un cálculo fallido retira el indicador sin bloquear el listado', async t 
   p.consultas[0].rechazar(new Error('Fallo meteorológico simulado'));
   await procesar();
   assert.equal(p.obtener('#recomendados-carga').hidden, true);
-  assert.equal(p.obtener('#seccion-recomendados').hidden, true);
+  assert.equal(p.obtener('#seccion-recomendados').hidden, false);
+  assert.equal(p.obtener('#recomendados-aviso').hidden, false);
+  assert.equal(p.obtener('#recomendados-aviso').textContent,
+    'No pudimos consultar las condiciones de hoy. Podés seguir explorando todos los pesqueros.');
   assert.equal(p.nombres('#results-container').length, 6);
   assert.equal(p.temporizadores.size, 1);
+});
+
+test('la falta de datos conserva el título y el aviso; una actualización puede recuperar las tarjetas', async t => {
+  const p = pagina(t);
+  p.iniciar();
+  await procesar();
+  const titulo = p.obtener('#seccion-recomendados h2');
+  p.consultas[0].resolver([], false);
+  await procesar();
+  assert.equal(p.obtener('#seccion-recomendados').hidden, false);
+  assert.equal(p.obtener('#recomendados-aviso').hidden, false);
+  assert.equal(p.obtener('#recomendados-carga').hidden, true);
+  assert.equal(p.obtener('.recomendados-nota').hidden, true);
+  p.cambiar('#search-input', 'Rambla', 'input');
+  assert.equal(p.nombres('#results-container').length, 5);
+  assert.equal(p.obtener('#recomendados-aviso').hidden, false);
+  p.document.dispatchEvent(new p.window.Event('visibilitychange'));
+  assert.equal(p.obtener('#recomendados-aviso').hidden, true);
+  assert.equal(p.obtener('#recomendados-carga').hidden, false);
+  p.consultas[1].resolver(pesqueros);
+  await procesar();
+  assert.equal(p.obtener('#seccion-recomendados h2'), titulo);
+  assert.equal(p.obtener('#recomendados-aviso').hidden, true);
+  assert.deepEqual(p.nombres('#recomendados-container'), ['Rambla B', 'Rambla C', 'Rambla D']);
+});
+
+test('si el JavaScript de la página no se ejecuta, el HTML termina la espera con el aviso', t => {
+  const p = pagina(t);
+  assert.equal(p.obtener('#recomendados-carga').hidden, false);
+  const { callback, espera } = [...p.temporizadores.values()][0];
+  assert.equal(espera, 15000);
+  callback();
+  assert.equal(p.obtener('#recomendados-carga').hidden, true);
+  assert.equal(p.obtener('#recomendados-aviso').hidden, false);
+  assert.equal(p.obtener('#seccion-recomendados').hidden, false);
 });

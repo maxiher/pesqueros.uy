@@ -37,6 +37,7 @@ const Meteorologia = (() => {
     return !!actual && ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'time']
       .every(campo => Number.isFinite(actual[campo])) &&
       Math.abs(actual.time * 1000 - fecha.getTime()) <= 3600000 &&
+      codigosValidos.has(actual.weather_code) &&
       actual.wind_speed_10m >= 0 && actual.wind_gusts_10m >= 0 &&
       actual.wind_direction_10m >= 0 && actual.wind_direction_10m <= 360;
   }
@@ -66,9 +67,8 @@ const Meteorologia = (() => {
         const respuesta = await fetch(url, { signal: controlador.signal });
         if (!respuesta.ok) throw new Error(`Open-Meteo: HTTP ${respuesta.status}`);
         const datos = await respuesta.json();
-        const actual = datos.current;
-        if (!actualValido(actual) || !Number.isFinite(actual.temperature_2m) ||
-            !codigosValidos.has(actual.weather_code)) {
+        const actual = datos?.current;
+        if (!actualValido(actual) || !Number.isFinite(actual.temperature_2m)) {
           throw new Error('Datos meteorológicos incompletos o desactualizados');
         }
         return datos;

@@ -41,31 +41,49 @@ const Recomendaciones = (() => {
     punto.lat >= -35.2 && punto.lat <= -30 && punto.lng >= -58.5 && punto.lng <= -53;
 
   async function calcular(pesqueros, especies, {
-    obtenerTiempo = Meteorologia.consultar, fecha = new Date()
+    obtenerTiempo = Meteorologia.consultar, fecha = new Date(), esperaMaxima = 15000
   } = {}) {
+    let evaluados = 0;
+    let temporizador;
+    // El límite incluye la cola. Al vencer, conservamos los candidatos ya evaluados.
+    const limite = new Promise((_, reject) => {
+      temporizador = setTimeout(() => reject(new Error('Tiempo de evaluación agotado')), esperaMaxima);
+    });
     const consultas = new Map();
     const consultarPunto = punto => {
       const clave = `${punto.lat},${punto.lng}`;
       if (!consultas.has(clave)) {
-        consultas.set(clave, Promise.resolve().then(() => obtenerTiempo(punto.lat, punto.lng)));
+        consultas.set(clave, Promise.race([
+          Promise.resolve().then(() => obtenerTiempo(punto.lat, punto.lng)), limite
+        ]));
       }
       return consultas.get(clave);
     };
-    const candidatos = await Promise.all(pesqueros.map(async pesquero => {
-      const puntos = pesquero.ubicaciones;
-      if (!Array.isArray(puntos) || !puntos.length || !puntos.every(coordenadasValidas)) return null;
-      try {
-        // Verificar todos los puntos; un departamento entero no representa un pesquero.
-        const pronosticos = await Promise.all(puntos.map(consultarPunto));
-        if (pronosticos.some(datos => Meteorologia.tormentasRestantes(datos, fecha) !== false ||
-            !Meteorologia.actualValido(datos.current, fecha))) return null;
-        const puntuaciones = pronosticos.map(datos => puntuar(pesquero, especies, datos.current, fecha));
-        if (puntuaciones.some(p => p === null)) return null;
-        return { pesquero, puntuacion: Math.min(...puntuaciones) };
-      } catch { return null; }
-    }));
-    // Se conserva el conjunto ordenado para filtrar ANTES de limitar a tres.
-    return candidatos.filter(Boolean).sort((a, b) => b.puntuacion - a.puntuacion).map(c => c.pesquero);
+    try {
+      const candidatos = await Promise.all(pesqueros.map(async pesquero => {
+        const puntos = pesquero.ubicaciones;
+        if (!Array.isArray(puntos) || !puntos.length || !puntos.every(coordenadasValidas)) return null;
+        try {
+          // Verificar todos los puntos; un departamento entero no representa un pesquero.
+          const pronosticos = await Promise.all(puntos.map(consultarPunto));
+          const tormentas = pronosticos.map(datos => Meteorologia.tormentasRestantes(datos, fecha));
+          if (pronosticos.some((datos, i) => tormentas[i] === null ||
+              !Meteorologia.actualValido(datos?.current, fecha))) return null;
+          evaluados++;
+          if (tormentas.some(Boolean)) return null;
+          const puntuaciones = pronosticos.map(datos => puntuar(pesquero, especies, datos.current, fecha));
+          if (puntuaciones.some(p => p === null)) return null;
+          return { pesquero, puntuacion: Math.min(...puntuaciones) };
+        } catch { return null; }
+      }));
+      // Se conserva el conjunto ordenado para filtrar ANTES de limitar a tres.
+      return {
+        recomendados: candidatos.filter(Boolean).sort((a, b) => b.puntuacion - a.puntuacion).map(c => c.pesquero),
+        condicionesEvaluadas: evaluados > 0 || pesqueros.length === 0
+      };
+    } finally {
+      clearTimeout(temporizador);
+    }
   }
 
   return { calcular, puntuar, puntuarViento };

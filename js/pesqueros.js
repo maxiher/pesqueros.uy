@@ -7,6 +7,7 @@ const CANTIDAD_POR_PAGINA = 6;
 let cantidadVisible = CANTIDAD_POR_PAGINA;
 let recomendadosHoy = [];
 let cargandoRecomendados = true;
+let condicionesNoDisponibles = false;
 let consultaRecomendados = 0;
 let temporizadorRecomendados;
 let recomendadosVigentesHasta = 0;
@@ -102,8 +103,10 @@ function renderRecomendados() {
     recomendadosHoy = [];
   }
   const recomendados = cargandoRecomendados ? [] : filtrarPesqueros(recomendadosHoy).slice(0, 3);
-  document.getElementById('seccion-recomendados').hidden = !cargandoRecomendados && recomendados.length === 0;
+  document.getElementById('seccion-recomendados').hidden = !cargandoRecomendados &&
+    !condicionesNoDisponibles && recomendados.length === 0;
   document.getElementById('recomendados-carga').hidden = !cargandoRecomendados;
+  document.getElementById('recomendados-aviso').hidden = cargandoRecomendados || !condicionesNoDisponibles;
   document.querySelector('.recomendados-nota').hidden = cargandoRecomendados || recomendados.length === 0;
   document.getElementById('recomendados-container').hidden = cargandoRecomendados || recomendados.length === 0;
   renderResults(recomendados, 'recomendados-container');
@@ -270,6 +273,7 @@ async function cargarRecomendados(pesqueros, especies) {
   const consulta = ++consultaRecomendados;
   clearTimeout(temporizadorRecomendados);
   recomendadosHoy = [];
+  condicionesNoDisponibles = false;
   cargandoRecomendados = !document.hidden;
   renderRecomendados();
   if (document.hidden) return;
@@ -279,11 +283,12 @@ async function cargarRecomendados(pesqueros, especies) {
   try {
     resultado = await Recomendaciones.calcular(pesqueros, especies);
   } catch {
-    resultado = [];
+    resultado = { recomendados: [], condicionesEvaluadas: false };
   }
   if (consulta !== consultaRecomendados) return;
   cargandoRecomendados = false;
-  recomendadosHoy = resultado;
+  recomendadosHoy = resultado.recomendados;
+  condicionesNoDisponibles = !resultado.condicionesEvaluadas;
   recomendadosVigentesHasta = inicio + 300000;
   diaRecomendados = dia;
   // Solo se actualiza esta sección: el listado conserva sus nodos y su paginación.
@@ -361,6 +366,7 @@ cargarVistaDatos({
   error: "No se pudieron cargar los pesqueros.",
   cargar: async () => {
     cargandoRecomendados = true;
+    condicionesNoDisponibles = false;
     renderRecomendados();
     try {
       await init();
@@ -373,3 +379,4 @@ cargarVistaDatos({
     }
   }
 });
+clearTimeout(window.esperaScriptsPesqueros);
