@@ -6,6 +6,7 @@ let searchTerm = "";
 const CANTIDAD_POR_PAGINA = 6;
 let cantidadVisible = CANTIDAD_POR_PAGINA;
 let recomendadosHoy = [];
+let cargandoRecomendados = true;
 let consultaRecomendados = 0;
 let temporizadorRecomendados;
 let recomendadosVigentesHasta = 0;
@@ -100,8 +101,11 @@ function renderRecomendados() {
   if (Date.now() >= recomendadosVigentesHasta || diaRecomendados !== Temporadas.fechaUruguay()) {
     recomendadosHoy = [];
   }
-  const recomendados = filtrarPesqueros(recomendadosHoy).slice(0, 3);
-  document.getElementById('seccion-recomendados').hidden = recomendados.length === 0;
+  const recomendados = cargandoRecomendados ? [] : filtrarPesqueros(recomendadosHoy).slice(0, 3);
+  document.getElementById('seccion-recomendados').hidden = !cargandoRecomendados && recomendados.length === 0;
+  document.getElementById('recomendados-carga').hidden = !cargandoRecomendados;
+  document.querySelector('.recomendados-nota').hidden = cargandoRecomendados || recomendados.length === 0;
+  document.getElementById('recomendados-container').hidden = cargandoRecomendados || recomendados.length === 0;
   renderResults(recomendados, 'recomendados-container');
 }
 
@@ -266,6 +270,7 @@ async function cargarRecomendados(pesqueros, especies) {
   const consulta = ++consultaRecomendados;
   clearTimeout(temporizadorRecomendados);
   recomendadosHoy = [];
+  cargandoRecomendados = !document.hidden;
   renderRecomendados();
   if (document.hidden) return;
   const inicio = Date.now();
@@ -277,6 +282,7 @@ async function cargarRecomendados(pesqueros, especies) {
     resultado = [];
   }
   if (consulta !== consultaRecomendados) return;
+  cargandoRecomendados = false;
   recomendadosHoy = resultado;
   recomendadosVigentesHasta = inicio + 300000;
   diaRecomendados = dia;
@@ -354,8 +360,16 @@ cargarVistaDatos({
   cargando: "Cargando pesqueros...",
   error: "No se pudieron cargar los pesqueros.",
   cargar: async () => {
-    await init();
-    // Los filtros permanecen visibles incluso cuando no hay coincidencias.
-    return mensajeResultados();
+    cargandoRecomendados = true;
+    renderRecomendados();
+    try {
+      await init();
+      // Los filtros permanecen visibles incluso cuando no hay coincidencias.
+      return mensajeResultados();
+    } catch (error) {
+      cargandoRecomendados = false;
+      renderRecomendados();
+      throw error;
+    }
   }
 });
