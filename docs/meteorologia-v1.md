@@ -55,9 +55,12 @@ con fecha uruguaya, arreglos, estación única y «Todo el año».
   **no impide recomendar** si los demás componentes lo permiten.
 - **20 % nivel:** nivel general del pesquero normalizado con `nivel/5`.
 
-Para varios puntos se toma el menor puntaje. Se ordenan los candidatos, se aplican
-los filtros y la búsqueda y se muestran como máximo tres. Si quedan uno o dos,
-se muestran esos. Sin candidatos o coincidencias de los filtros, se oculta la sección
+Para varios puntos se toma el menor puntaje. Se ordenan los candidatos y se muestran
+como máximo tres. Si quedan uno o dos, se muestran esos. Con búsqueda no vacía tras
+`trim()` o cualquier filtro activo se oculta toda la sección, incluida la carga y el
+aviso. Abrir el panel, escribir solo espacios o paginar no la oculta. Al limpiar todos
+los criterios se recupera el estado vigente sin otra consulta; también se respeta esta
+regla al restaurar el listado desde una ficha. Sin candidatos se oculta la sección
 si se pudieron evaluar las condiciones. Si ninguna evaluación tuvo datos suficientes,
 se conserva el título y se muestra «No pudimos consultar las condiciones de hoy.
 Podés seguir explorando todos los pesqueros.». No se modifica el

@@ -99,12 +99,19 @@ function updateResults() {
 }
 
 function renderRecomendados() {
+  // Antes de generar las opciones, respetar también los criterios al volver de una ficha.
+  const guardado = !estadoRestaurado ? estadoListado.guardado : null;
+  const busqueda = typeof guardado?.busqueda === 'string' ? guardado.busqueda : searchTerm;
+  const hayBusquedaOFiltros = busqueda.trim() !== '' ||
+    [...document.querySelectorAll('#panel-filtros select')].some(select =>
+      select.value !== '' || Boolean(guardado?.filtros?.[select.id])) ||
+    (guardado?.temporada ?? document.querySelector('input[name="temporada-filtro"]:checked').value) === '24h';
   if (Date.now() >= recomendadosVigentesHasta || diaRecomendados !== Temporadas.fechaUruguay()) {
     recomendadosHoy = [];
   }
   const recomendados = cargandoRecomendados ? [] : filtrarPesqueros(recomendadosHoy).slice(0, 3);
-  document.getElementById('seccion-recomendados').hidden = !cargandoRecomendados &&
-    !condicionesNoDisponibles && recomendados.length === 0;
+  document.getElementById('seccion-recomendados').hidden = hayBusquedaOFiltros ||
+    (!cargandoRecomendados && !condicionesNoDisponibles && recomendados.length === 0);
   document.getElementById('recomendados-carga').hidden = !cargandoRecomendados;
   document.getElementById('recomendados-aviso').hidden = cargandoRecomendados || !condicionesNoDisponibles;
   document.querySelector('.recomendados-nota').hidden = cargandoRecomendados || recomendados.length === 0;
