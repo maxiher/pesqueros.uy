@@ -379,7 +379,7 @@
                 "nombre": "Playa Carrasco",
                 "lat": -34.888195,
                 "lng": -56.046628,
-                "restriccion": 1
+                "restriccion": 2
             }
         ]
     },
@@ -435,13 +435,13 @@
                 "nombre": "Playa Solymar",
                 "lat": -34.843448,
                 "lng": -55.965406,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Playa El Pinar",
                 "lat": -34.802992,
                 "lng": -55.888346,
-                "restriccion": 1
+                "restriccion": 2
             }
         ]
     },
@@ -499,7 +499,7 @@
                 "nombre": "Desembocadura Arroyo Pando",
                 "lat": -34.780292,
                 "lng": -55.826212,
-                "restriccion": 2
+                "restriccion": 1
             },
         {
             "nombre": "Playa Marindia",
@@ -761,19 +761,19 @@
                 "nombre": "Playa Las Vegas",
                 "lat": -34.762824,
                 "lng": -55.695646,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Los Chuchos",
                 "lat": -34.761983,
                 "lng": -55.686917,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Playa La Floresta",
                 "lat": -34.762369,
                 "lng": -55.678687,
-                "restriccion": 1
+                "restriccion": 2
             }
         ]
     },
@@ -902,25 +902,25 @@
                 "nombre": "Playa San Luis",
                 "lat": -34.773548,
                 "lng": -55.594609,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Las Terceras",
                 "lat": -34.782738,
                 "lng": -55.577763,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Araminda",
                 "lat": -34.789728,
                 "lng": -55.554994,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Los Corralitos",
                 "lat": -34.797708,
                 "lng": -55.533979,
-                "restriccion": 1
+                "restriccion": 2
             }
         ]
     },
@@ -983,7 +983,7 @@
                 "nombre": "Muelle Club Náutico",
                 "lat": -34.7984800,
                 "lng": -55.497606,
-                "restriccion": 2
+                "restriccion": 1
             },
             {
                 "nombre": "Playa de los Pescadores",
@@ -1001,7 +1001,7 @@
                 "nombre": "Balneario Argentino",
                 "lat": -34.792651,
                 "lng": -55.446402,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Paraíso Suizo",
@@ -1152,7 +1152,7 @@
                 "nombre": "Playa Bella Vista",
             "lat": -34.806123,
             "lng": -55.353851,
-            "restriccion": 1
+            "restriccion": 2
         }
     ]
     },
@@ -1451,7 +1451,7 @@
                 "nombre": "Moonlight",
                 "lat": -34.888568,
                 "lng": -55.199251,
-                "restriccion": 1
+                "restriccion": 2
             }
         ]
     },
@@ -1697,7 +1697,7 @@
                 "nombre": "Puerto de Punta Del Este",
                 "lat": -34.960003,
                 "lng": -54.951179,
-                "restriccion": 2
+                "restriccion": 1
             },
             {
                 "nombre": "Piedra del Chileno",
@@ -1777,7 +1777,7 @@
                 "nombre": "Santa Monica",
                 "lat": -34.850178,
                 "lng": -54.698470,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Piedra del Toto",
@@ -1911,7 +1911,7 @@
             "nombre": "Playa Las garzas",
             "lat": -34.729899,
             "lng": -54.400800,
-            "restriccion": 1
+            "restriccion": 2
         }
     ]
     },

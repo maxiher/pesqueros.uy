@@ -2,10 +2,10 @@
 // Formato AAAA-MM-DD, extremos incluidos. Vigencia: hasta el día anterior
 // al inicio de la siguiente temporada anual. No se repiten fechas automáticamente.
 const TEMPORADAS_BANISTAS = {
-    Montevideo: { inicio: "2026-12-21", fin: "2027-03-21" },
-    Canelones: { inicio: "2026-12-21", fin: "2027-03-21" },
-    Maldonado: { inicio: "2026-12-21", fin: "2027-03-21" },
-    Rocha: { inicio: "2026-12-21", fin: "2027-03-21" }
+    Montevideo: { inicio: "2026-12-07", fin: "2027-03-21" },
+    Canelones: { inicio: "2026-12-07", fin: "2027-03-21" },
+    Maldonado: { inicio: "2026-12-07", fin: "2027-03-21" },
+    Rocha: { inicio: "2026-12-07", fin: "2027-03-21" }
 };
 
 // Franjas de prohibición durante la temporada de bañistas (hora de Uruguay).
