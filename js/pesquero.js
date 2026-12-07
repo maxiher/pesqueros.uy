@@ -364,30 +364,33 @@ function iniciarCarrusel() {
 
 function iniciarMapa(pesquero) {
     const ahora = new Date();
-    const temporada = obtenerTemporada(pesquero.departamento, ahora);
+    let temporada = obtenerTemporada(pesquero.departamento, ahora);
     const ubicaciones = (pesquero.ubicaciones || []).map((ubicacion, index) => ({
         ...ubicacion,
         nombre: typeof ubicacion.nombre === "string" && ubicacion.nombre.trim() ? ubicacion.nombre.trim() : `Punto ${index + 1}`,
         estadoPesca: obtenerEstadoPesca(ubicacion.restriccion, temporada, pesquero.departamento, ahora)
     }));
-    const textoTemporada = temporada.estado === "pendiente"
-        ? "Temporada de ba\u00f1istas pendiente de verificar."
-        : `${temporada.estado === "dentro" ? "Dentro" : "Fuera"} de temporada de ba\u00f1istas.`;
-    const referencias = new Map(ubicaciones.map(({ estadoPesca }) => [estadoPesca.clase, estadoPesca]));
-    const etiquetas = {
-        habilitada: "Habilitada", restringida: "Restringida por temporada",
-        prohibida: "Prohibida", pendiente: "Sin verificar"
-    };
-    const omitirLeyenda = temporada.estado === "fuera" && referencias.size === 1 && referencias.has("habilitada");
-    document.getElementById("referencias-pesca").innerHTML = `
-        ${omitirLeyenda || !referencias.size ? "" : `
-        <ul class="leyenda-pesca" aria-label="Referencias de pesca">
-            ${[...referencias.values()].map(estado => `
-                <li class="estado-${estado.clase}"><span aria-hidden="true">${estado.icono}</span> ${etiquetas[estado.clase]}</li>
-            `).join("")}
-        </ul>`}
-        <p>${escaparTexto(pesquero.departamento)} &middot; ${textoTemporada}</p>
-        <p class="aclaracion-pesca">Fechas provisionales. Informaci\u00f3n sujeta a la normativa vigente.</p>`;
+    function actualizarReferencias() {
+        const textoTemporada = temporada.estado === "pendiente"
+            ? "Temporada de ba\u00f1istas pendiente de verificar."
+            : `${temporada.estado === "dentro" ? "Dentro" : "Fuera"} de temporada de ba\u00f1istas.`;
+        const referencias = new Map(ubicaciones.map(({ estadoPesca }) => [estadoPesca.clase, estadoPesca]));
+        const etiquetas = {
+            habilitada: "Habilitada", restringida: "Restringida por temporada",
+            prohibida: "Prohibida", pendiente: "Sin verificar"
+        };
+        const omitirLeyenda = temporada.estado === "fuera" && referencias.size === 1 && referencias.has("habilitada");
+        document.getElementById("referencias-pesca").innerHTML = `
+            ${omitirLeyenda || !referencias.size ? "" : `
+            <ul class="leyenda-pesca" aria-label="Referencias de pesca">
+                ${[...referencias.values()].map(estado => `
+                    <li class="estado-${estado.clase}"><span aria-hidden="true">${estado.icono}</span> ${etiquetas[estado.clase]}</li>
+                `).join("")}
+            </ul>`}
+            <p>${escaparTexto(pesquero.departamento)} &middot; ${textoTemporada}</p>
+            <p class="aclaracion-pesca">Fechas provisionales. Informaci\u00f3n sujeta a la normativa vigente.</p>`;
+    }
+    actualizarReferencias();
 
 
     if (!ubicaciones || ubicaciones.length === 0) {
@@ -442,7 +445,7 @@ function iniciarMapa(pesquero) {
                 <strong>${escaparTexto(ubicacion.nombre)}</strong>
                 <span class="ubicacion-advertencia">${escaparTexto(estado.texto)}</span>
             </span>
-            ${mostrarIconoEstado ? `<span class="ubicacion-estado" aria-hidden="true">${estado.icono}</span>` : ""}
+            <span class="ubicacion-estado" aria-hidden="true"${mostrarIconoEstado ? "" : " hidden"}>${estado.icono}</span>
             <button type="button" class="ver-en-mapa" data-index="${index}"
                 aria-label="Ver ${escaparTexto(ubicacion.nombre)} en el mapa">Ver en mapa</button>
         </article>`;
@@ -478,6 +481,53 @@ function iniciarMapa(pesquero) {
     marcadores.forEach((marcador, index) => {
         marcador.on("click", () => seleccionarUbicacion(index));
     });
+
+    const tarjetas = [...listaUbicaciones.querySelectorAll(".ubicacion-item")];
+    function actualizarEstados() {
+        const ahora = new Date();
+        const siguienteTemporada = obtenerTemporada(pesquero.departamento, ahora);
+        let cambioLeyenda = temporada.estado !== siguienteTemporada.estado;
+        temporada = siguienteTemporada;
+
+        ubicaciones.forEach((ubicacion, index) => {
+            const anterior = ubicacion.estadoPesca;
+            const estado = obtenerEstadoPesca(ubicacion.restriccion, temporada, pesquero.departamento, ahora);
+            if (estado.clase === anterior.clase && estado.texto === anterior.texto) return;
+            cambioLeyenda ||= estado.clase !== anterior.clase;
+            ubicacion.estadoPesca = estado;
+
+            const tarjeta = tarjetas[index];
+            tarjeta.classList.replace(`estado-${anterior.clase}`, `estado-${estado.clase}`);
+            tarjeta.querySelector(".ubicacion-advertencia").textContent = estado.texto;
+            const iconoEstado = tarjeta.querySelector(".ubicacion-estado");
+            iconoEstado.textContent = estado.icono;
+            iconoEstado.hidden = estado.clase === "habilitada";
+
+            const marcador = marcadores[index];
+            marcador.options.title = `${ubicacion.nombre}: ${estado.texto}`;
+            marcador.setIcon(crearIconoMarcadorPesca(estado));
+            // Actualiza también un popup abierto, conservando autoPan: false.
+            marcador.setPopupContent(crearPopupUbicacion(ubicacion));
+        });
+        if (cambioLeyenda) actualizarReferencias();
+    }
+
+    let temporizador;
+    function revisarEstados() {
+        window.clearTimeout(temporizador);
+        if (document.visibilityState === "hidden") return;
+        actualizarEstados();
+        // Las franjas y el calendario uruguayo cambian en minutos completos.
+        temporizador = window.setTimeout(revisarEstados, 60000 - Date.now() % 60000);
+    }
+    document.addEventListener("visibilitychange", revisarEstados);
+    window.addEventListener("focus", revisarEstados);
+    mapa.on("unload", () => {
+        window.clearTimeout(temporizador);
+        document.removeEventListener("visibilitychange", revisarEstados);
+        window.removeEventListener("focus", revisarEstados);
+    });
+    revisarEstados();
 }
 
 function crearPopupUbicacion(ubicacion) {
