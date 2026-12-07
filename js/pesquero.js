@@ -506,6 +506,7 @@ function iniciarMapa(pesquero) {
             const marcador = marcadores[index];
             marcador.options.title = `${ubicacion.nombre}: ${estado.texto}`;
             marcador.setIcon(crearIconoMarcadorPesca(estado));
+            marcador.getElement()?.setAttribute("title", marcador.options.title);
             // Actualiza también un popup abierto, conservando autoPan: false.
             marcador.setPopupContent(crearPopupUbicacion(ubicacion));
         });

@@ -61,6 +61,8 @@ function pagina(t, { movil = false, fecha = '2027-01-15T12:00:00-03:00' } = {}) 
     tileLayer: () => ({ addTo() {} }),
     divIcon: opciones => opciones,
     marker: (coordenadas, opciones) => {
+      const elemento = window.document.createElement('div');
+      elemento.setAttribute('title', opciones.title);
       const marcador = {
         coordenadas, opciones, options: opciones, eventos: {}, aperturas: 0,
         addTo() { return this; },
@@ -70,6 +72,7 @@ function pagina(t, { movil = false, fecha = '2027-01-15T12:00:00-03:00' } = {}) 
           return this;
         },
         getPopup() { return this.popup; },
+        getElement() { return elemento; },
         setIcon(icono) { this.opciones.icon = icono; return this; },
         setPopupContent(html) { this.html = html; return this; },
         openPopup() { this.aperturas++; return this; },
@@ -233,6 +236,7 @@ for (const movil of [false, true]) {
     const tarjeta = tarjetas[index];
     const boton = tarjeta.querySelector('.ver-en-mapa');
     const marcador = p.marcadores[index];
+    const elementoMarcador = marcador.getElement();
     const popup = marcador.getPopup();
     const referencias = p.window.document.getElementById('referencias-pesca');
     boton.click();
@@ -252,6 +256,8 @@ for (const movil of [false, true]) {
       assert.equal(p.mapas.length, 1, 'Leaflet se inicia una sola vez');
       assert.ok(marcador.opciones.icon.className.includes(`estado-${clase}`));
       assert.equal(marcador.options.title, `Playa Malvin: ${texto}`);
+      assert.equal(marcador.getElement(), elementoMarcador);
+      assert.equal(elementoMarcador.getAttribute('title'), `Playa Malvin: ${texto}`);
       assert.equal(marcador.getPopup(), popup);
       assert.ok(popup.isOpen(), 'el popup sigue abierto');
       assert.ok(popup.getContent().includes(texto));
