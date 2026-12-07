@@ -359,13 +359,9 @@ h1 {
         scroll-margin-top: 85px;
     }
 
-    .ubicacion-item { gap: 10px; padding: 12px 10px; }
-    .ver-en-mapa { padding: 7px 9px; }
-}
-
-@media (max-width: 420px) {
-    .ubicacion-item { flex-wrap: wrap; }
-    .ubicacion-contenido { flex-basis: calc(100% - 42px); }
-    .ubicacion-estado { margin-left: 30px; }
-    .ver-en-mapa { margin-left: auto; }
+    .ubicacion-item { gap: 8px; padding: 8px; }
+    .ubicacion-pin { width: 16px; height: 20px; }
+    .ubicacion-advertencia { margin-top: 2px; }
+    .ubicacion-estado { display: none; }
+    .ver-en-mapa { min-height: 44px; padding: 7px 8px; white-space: nowrap; }
 }
