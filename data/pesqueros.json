@@ -50,26 +50,26 @@
         "ubicaciones": [
             {
       "nombre": "La Farola",
-      "lat": -34.906,
-      "lng": -56.215,
+      "lat": -34.913409,
+      "lng": -56.222551,
       "restriccion": 1
     },
     {
       "nombre": "El Caballete",
-      "lat": -34.9056,
-      "lng": -56.2148,
+      "lat": -34.913070,
+      "lng": -56.221672,
       "restriccion": 1
     },
     {
       "nombre": "Las Tres Piedras",
-      "lat": -34.904,
-      "lng": -56.213,
+      "lat": -34.912573,
+      "lng": -56.220164,
       "restriccion": 1
     },
     {
       "nombre": "La Redonda",
-      "lat": -34.903,
-      "lng": -56.212,
+      "lat": -34.911997,
+      "lng": -56.218448,
       "restriccion": 1
     }
 ]
@@ -233,12 +233,13 @@
                 "restriccion": 1
             },
             {
-                "nombre": "Faro Punta Carretas",
+                "nombre": "Escollera",
                 "lat": -34.909208,
                 "lng": -56.127990,
                 "restriccion": 1
             },
             {
+                "nombre": "Faro Rojo",
                 "lat": -34.909235,
                 "lng": -56.126335,
                 "restriccion": 1
@@ -289,13 +290,13 @@
                 "nombre": "Playa Malvin",
                 "lat": -34.897204,
                 "lng": -56.110191,
-                "restriccion": 1
+                "restriccion": 2
             },
             {
                 "nombre": "Pedregal Malvin",
                 "lat": -34.899498,
                 "lng": -56.100756,
-                "restriccion": 2
+                "restriccion": 1
             },
             {
                 "nombre": "Muelle Playa Honda",
