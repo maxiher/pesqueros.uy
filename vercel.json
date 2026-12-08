@@ -4,7 +4,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
+    
     { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/pesqueros/punta-de-este/", "destination": "/pesqueros/punta-del-este/", "permanent": true },
     {
       "source": "/pesquero.html",
       "has": [{ "type": "query", "key": "id", "value": "(?<ficha>[a-z0-9áéíóúñ-]+)" }],

@@ -95,6 +95,9 @@ function renderResults(pesqueros, containerId = "results-container", disponibili
 
 
 function updateResults() {
+  const enlaceEnfocado = document.activeElement;
+  const hrefEnfocado = enlaceEnfocado?.matches("#results-container a.link-pesquero")
+    ? enlaceEnfocado.href : null;
   const ahora = new Date();
   // Inclusión, conteo y detalle de las tarjetas usan la misma evaluación.
   const disponibilidad = evaluarDisponibilidad(PESQUEROS_CACHE, ahora);
@@ -115,6 +118,14 @@ function updateResults() {
 
   document.getElementById("results-count").textContent =
     `${todos.length} pesqueros`;
+
+  if (hrefEnfocado) {
+    const enlace = [...document.querySelectorAll("#results-container a.link-pesquero")]
+      .find(enlace => enlace.href === hrefEnfocado);
+    const destino = enlace ?? document.getElementById("results-count");
+    if (!enlace) destino.setAttribute("tabindex", "-1");
+    destino.focus({ preventScroll: true });
+  }
 
   document.getElementById("btn-ver-mas").hidden =
     cantidadVisible >= todos.length;

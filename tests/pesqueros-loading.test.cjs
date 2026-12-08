@@ -438,6 +438,62 @@ const pesqueroPrueba = (nombre, ubicaciones, otros = {}) => ({
   ...pesqueros[2], nombre, slug: nombre.toLowerCase(), ubicaciones, ...otros
 });
 
+test('ahora conserva el foco en el enlace equivalente al actualizar el listado un minuto después', async t => {
+  const p = pagina(t, responderJSON, null, '2026-12-08T19:29:00-03:00');
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  const enlace = p.obtener('#results-container a.link-pesquero');
+  const href = enlace.href;
+  enlace.focus();
+  assert.equal(p.document.activeElement, enlace);
+  let opcionesFoco;
+  const enfocar = p.window.HTMLElement.prototype.focus;
+  p.window.HTMLElement.prototype.focus = function(opciones) {
+    opcionesFoco = opciones;
+    return enfocar.call(this, opciones);
+  };
+
+  p.avanzarA('2026-12-08T19:30:00-03:00');
+
+  const equivalente = p.obtener('#results-container a.link-pesquero');
+  assert.notEqual(equivalente, enlace, 'el render reemplazó el enlace anterior');
+  assert.equal(equivalente.href, href);
+  assert.equal(p.document.activeElement, equivalente);
+  assert.equal(opcionesFoco?.preventScroll, true);
+});
+
+test('ahora enfoca el contador actualizado si la tarjeta enfocada deja de estar visible', async t => {
+  const lista = [pesqueroPrueba('Costa', [{ restriccion: 2 }])];
+  const p = pagina(t, responderLista(lista), null, '2026-12-08T10:29:00-03:00');
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  p.obtener('#results-container a.link-pesquero').focus();
+
+  p.avanzarA('2026-12-08T10:30:00-03:00');
+
+  const contador = p.obtener('#results-count');
+  assert.equal(p.nombres('#results-container').length, 0);
+  assert.equal(contador.textContent, '0 pesqueros');
+  assert.equal(contador.getAttribute('tabindex'), '-1');
+  assert.equal(p.document.activeElement, contador);
+});
+
+test('actualizar ahora deja el foco en el buscador cuando está fuera de las tarjetas', async t => {
+  const p = pagina(t, responderJSON, null, '2026-12-08T19:29:00-03:00');
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  const buscador = p.obtener('#search-input');
+  buscador.focus();
+
+  p.avanzarA('2026-12-08T19:30:00-03:00');
+
+  assert.equal(p.document.activeElement, buscador);
+  assert.equal(p.obtener('#results-count').hasAttribute('tabindex'), false);
+});
+
 test('datos publicados: 24 h conserva 22/32 y ahora pasa de 22 a 32 a las 19:30 uruguayas sin perder paginación', async t => {
   const p = pagina(t, responderLista(datosPublicados));
   p.iniciar();
