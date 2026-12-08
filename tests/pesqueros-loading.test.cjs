@@ -25,7 +25,7 @@ const pendientes = () => {
 };
 const procesar = () => new Promise(resolve => setImmediate(resolve));
 
-function pagina(t, fetch = responderJSON, guardado = null) {
+function pagina(t, fetch = responderJSON, guardado = null, fecha = '2026-12-08T19:29:59.500-03:00') {
   const dom = new JSDOM(leer('pesqueros.html'), {
     url: 'https://pesqueros.test/pesqueros.html',
     runScripts: 'outside-only', pretendToBeVisual: true
@@ -33,6 +33,19 @@ function pagina(t, fetch = responderJSON, guardado = null) {
   t.after(() => dom.window.close());
   const { window } = dom;
   const { document } = window;
+  const Fecha = window.Date;
+  let fechaActual = fecha;
+  window.Date = class extends Fecha {
+    constructor(...args) { super(...(args.length ? args : [fechaActual])); }
+    static now() { return new Fecha(fechaActual).getTime(); }
+  };
+  let visible = true;
+  Object.defineProperty(document, 'hidden', { get: () => !visible });
+  Object.defineProperty(document, 'visibilityState', { get: () => visible ? 'visible' : 'hidden' });
+  function cambiarVisibilidad(valor) {
+    visible = valor;
+    document.dispatchEvent(new window.Event('visibilitychange'));
+  }
   const estilo = document.createElement('style');
   estilo.textContent = leer('css/pesqueros.css');
   document.head.append(estilo);
@@ -57,10 +70,18 @@ function pagina(t, fetch = responderJSON, guardado = null) {
   const temporizadores = new Map();
   let idTemporizador = 0;
   window.setTimeout = (callback, espera) => {
-    temporizadores.set(++idTemporizador, { callback, espera });
+    temporizadores.set(++idTemporizador, { callback, espera, vence: window.Date.now() + espera });
     return idTemporizador;
   };
   window.clearTimeout = id => temporizadores.delete(id);
+  function avanzarA(fecha) {
+    fechaActual = fecha;
+    const vencidos = [...temporizadores].filter(([, timer]) => timer.vence <= window.Date.now());
+    for (const [id, timer] of vencidos) {
+      temporizadores.delete(id);
+      timer.callback();
+    }
+  }
   const guardia = [...document.scripts].find(script => script.textContent.includes('window.esperaScriptsPesqueros'));
   vm.runInContext(guardia.textContent, dom.getInternalVMContext());
   const obtener = selector => document.querySelector(selector);
@@ -70,11 +91,12 @@ function pagina(t, fetch = responderJSON, guardado = null) {
     obtener(selector).dispatchEvent(new window.Event(evento, { bubbles: true }));
   };
   const iniciar = () => {
-    for (const archivo of ['datos', 'navegacion', 'temporadas', 'pesqueros']) {
+    for (const archivo of ['datos', 'navegacion', 'temporadas', 'disponibilidad-pesca', 'pesqueros']) {
       vm.runInContext(leer(`js/${archivo}.js`), dom.getInternalVMContext(), { filename: `${archivo}.js` });
     }
   };
-  return { window, document, obtener, nombres, cambiar, iniciar, consultas, temporizadores, errores };
+  return { window, document, obtener, nombres, cambiar, iniciar, consultas, temporizadores, errores,
+    avanzarA, fijarFecha: fecha => { fechaActual = fecha; }, cambiarVisibilidad };
 }
 
 test('título y estado accesible visibles desde el HTML y durante una respuesta JSON demorada', async t => {
@@ -174,7 +196,8 @@ for (const [selector, valor] of [
   ['#filtro-especie', 'corvina'],
   ['#filtro-profundidad', '3'],
   ['#filtro-enganche', '2'],
-  ['input[name="temporada-filtro"][value="24h"]', null]
+  ['input[name="temporada-filtro"][value="24h"]', null],
+  ['input[name="temporada-filtro"][value="ahora"]', null]
 ]) {
   test(`el filtro ${selector} oculta la sección y al limpiar muestra las tarjetas guardadas`, async t => {
     const p = pagina(t);
@@ -190,6 +213,7 @@ for (const [selector, valor] of [
     assert.equal(p.obtener('#seccion-recomendados').hidden, true);
     assert.deepEqual([...p.obtener('#results-container').children], nodosListado);
     p.obtener('#btn-limpiar').click();
+    assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
     assert.equal(p.obtener('#seccion-recomendados').hidden, false);
     assert.deepEqual(p.nombres('#recomendados-container'), ['Puerto A', 'Rambla B', 'Rambla C']);
     assert.equal(p.obtener('#results-count').textContent, '8 pesqueros');
@@ -231,6 +255,8 @@ for (const [nombre, guardado, oculta, cantidad] of [
   ['búsqueda', { busqueda: 'Rambla' }, true, 5],
   ['filtro', { filtros: { 'filtro-departamento': 'Canelones' } }, true, 5],
   ['búsqueda y filtro', { busqueda: 'Rambla', filtros: { 'filtro-departamento': 'Canelones' } }, true, 4],
+  ['pesca ahora', { temporada: 'ahora', cantidadVisible: 8 }, true, 8],
+  ['pesca 24 h', { temporada: '24h' }, true, 8],
   ['panel abierto con espacios', { busqueda: '   ', panelAbierto: true, cantidadVisible: 8 }, false, 8]
 ]) {
   test(`volver de una ficha con ${nombre} respeta la visibilidad desde la carga y al restaurar el listado`, async t => {
@@ -251,7 +277,7 @@ for (const [nombre, guardado, oculta, cantidad] of [
     await procesar();
     assert.equal(p.obtener('#seccion-recomendados').hidden, oculta);
     p.cambiar('#search-input', '', 'input');
-    assert.equal(p.obtener('#seccion-recomendados').hidden, Boolean(guardado.filtros));
+    assert.equal(p.obtener('#seccion-recomendados').hidden, Boolean(guardado.filtros || guardado.temporada));
     p.obtener('#btn-limpiar').click();
     assert.equal(p.obtener('#seccion-recomendados').hidden, false);
     assert.deepEqual(p.nombres('#recomendados-container'), ['Puerto A', 'Rambla B', 'Rambla C']);
@@ -400,4 +426,201 @@ test('si el JavaScript de la página no se ejecuta, el HTML termina la espera co
   assert.equal(p.obtener('#recomendados-carga').hidden, true);
   assert.equal(p.obtener('#recomendados-aviso').hidden, false);
   assert.equal(p.obtener('#seccion-recomendados').hidden, false);
+});
+
+const radioPesca = valor => `input[name="temporada-filtro"][value="${valor}"]`;
+const datosPublicados = JSON.parse(leer('data/pesqueros.json'));
+const responderLista = lista => async ruta => ({
+  ok: true,
+  json: async () => structuredClone(ruta.endsWith('pesqueros.json') ? lista : { especies })
+});
+const pesqueroPrueba = (nombre, ubicaciones, otros = {}) => ({
+  ...pesqueros[2], nombre, slug: nombre.toLowerCase(), ubicaciones, ...otros
+});
+
+test('datos publicados: 24 h conserva 22/32 y ahora pasa de 22 a 32 a las 19:30 uruguayas sin perder paginación', async t => {
+  const p = pagina(t, responderLista(datosPublicados));
+  p.iniciar();
+  await procesar();
+  assert.equal(p.obtener('#results-count').textContent, '32 pesqueros');
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
+  p.obtener(radioPesca('24h')).click();
+  assert.equal(p.obtener('#results-count').textContent, '22 pesqueros');
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
+  p.obtener(radioPesca('ahora')).click();
+  assert.equal(p.obtener('#results-count').textContent, '22 pesqueros');
+  assert.equal(p.obtener('#seccion-recomendados').hidden, true);
+  p.obtener('#btn-ver-mas').click();
+  assert.equal(p.nombres('#results-container').length, 12);
+  assert.equal([...p.temporizadores.values()][0].espera, 500);
+  p.avanzarA('2026-12-08T22:30:00Z');
+  assert.equal(p.obtener('#results-count').textContent, '32 pesqueros');
+  assert.equal(p.nombres('#results-container').length, 12);
+  assert.equal(p.document.querySelectorAll('#results-container .disponibilidad-pesca').length, 12);
+  assert.equal(p.obtener('#btn-ver-mas').hidden, false);
+  assert.equal(p.temporizadores.size, 1);
+  assert.equal([...p.temporizadores.values()][0].espera, 60000);
+  p.obtener(radioPesca('24h')).click();
+  assert.equal(p.obtener('#results-count').textContent, '22 pesqueros');
+  assert.equal(p.temporizadores.size, 0);
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
+  p.obtener(radioPesca('todos')).click();
+  assert.equal(p.obtener('#results-count').textContent, '32 pesqueros');
+  assert.deepEqual(p.errores, []);
+});
+
+for (const [departamento, antes, inicio, fin] of [
+  ['Montevideo', '07:59:59.999', '08:00', '20:00'],
+  ['Canelones', '10:29:59.999', '10:30', '19:30'],
+  ['Maldonado', '10:29:59.999', '10:30', '19:30'],
+  ['Rocha', '10:29:59.999', '10:30', '19:30']
+]) {
+  test(`ahora en ${departamento}: excluye al inicio exacto y vuelve a incluir al fin exacto`, async t => {
+    const lista = [pesqueroPrueba('Costa', [{ nombre: 'El Cholo', restriccion: 2 }], { departamento })];
+    const p = pagina(t, responderLista(lista), null, `2026-12-08T${antes}-03:00`);
+    p.iniciar();
+    await procesar();
+    p.obtener(radioPesca('ahora')).click();
+    assert.equal(p.obtener('#results-count').textContent, '1 pesqueros');
+    assert.equal(p.obtener('.disponibilidad-pesca').textContent, `El Cholo · Habilitado hasta las ${inicio}`);
+    assert.equal([...p.temporizadores.values()][0].espera, 1);
+    p.avanzarA(`2026-12-08T${inicio}:00-03:00`);
+    assert.equal(p.obtener('#results-count').textContent, '0 pesqueros');
+    assert.equal(p.nombres('#results-container').length, 0);
+    assert.match(p.obtener('#estado-datos').textContent, /No encontramos pesqueros con esos filtros/);
+    p.avanzarA(`2026-12-08T${fin}:00-03:00`);
+    assert.equal(p.obtener('#results-count').textContent, '1 pesqueros');
+    assert.equal(p.obtener('.disponibilidad-pesca').textContent,
+      `El Cholo · Habilitado hasta mañana a las ${inicio}`);
+    assert.equal(p.obtener('#estado-datos').hidden, true);
+  });
+}
+
+test('puntos mixtos: sólo cuenta habilitados, comparte mensajes de ficha y normaliza nombres sin interpretar HTML', async t => {
+  const lista = [
+    pesqueroPrueba('Mixto', [
+      { nombre: 'El Cholo', restriccion: 2 },
+      { nombre: '<Libre & costa>', restriccion: 1 },
+      { nombre: 'Prohibido', restriccion: 3 },
+      { nombre: 'Pendiente' }
+    ]),
+    pesqueroPrueba('Sin nombre', [{ restriccion: 3 }, { nombre: '   ', restriccion: 1 }]),
+    pesqueroPrueba('Sin habilitados', [{ restriccion: 2 }, { restriccion: 3 }, {}]),
+    pesqueroPrueba('Sin ubicaciones', undefined),
+    pesqueroPrueba('Calendario pendiente', [{ restriccion: 2 }], { departamento: 'Sin calendario' })
+  ];
+  const p = pagina(t, responderLista(lista));
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  assert.equal(p.obtener('#results-count').textContent, '2 pesqueros');
+  assert.deepEqual(p.nombres('#results-container'), ['Mixto', 'Sin nombre']);
+  assert.deepEqual([...p.document.querySelectorAll('.disponibilidad-pesca')].map(n => n.textContent), [
+    '<Libre & costa> · Habilitado todo el día', 'Punto 2 · Habilitado todo el día'
+  ]);
+  assert.equal(p.obtener('.disponibilidad-pesca').children.length, 0);
+  p.avanzarA('2026-12-08T19:30:00-03:00');
+  assert.equal(p.obtener('#results-count').textContent, '3 pesqueros');
+  assert.equal(p.obtener('.disponibilidad-pesca').textContent, '2 puntos habilitados ahora');
+  assert.equal(p.obtener('#results-container').lastElementChild.querySelector('.disponibilidad-pesca').textContent,
+    'Punto 1 · Habilitado hasta mañana a las 10:30');
+  p.obtener('#btn-limpiar').click();
+  assert.equal(p.obtener('#results-count').textContent, '5 pesqueros');
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
+  assert.equal(p.temporizadores.size, 0);
+});
+
+test('fuera de temporada incluye restricciones 2 todo el día; con temporada vencida sólo incluye las 1', async t => {
+  const lista = [
+    pesqueroPrueba('Estacional', [{ nombre: 'Playa', restriccion: 2 }]),
+    pesqueroPrueba('Libre', [{ restriccion: 1 }]),
+    pesqueroPrueba('Prohibido', [{ restriccion: 3 }]),
+    pesqueroPrueba('Sin verificar', [{}])
+  ];
+  const p = pagina(t, responderLista(lista), null, '2027-06-15T12:00:00-03:00');
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  assert.deepEqual(p.nombres('#results-container'), ['Estacional', 'Libre']);
+  assert.equal(p.obtener('.disponibilidad-pesca').textContent, 'Playa · Habilitado todo el día');
+  p.avanzarA('2028-01-15T12:00:00-03:00');
+  assert.deepEqual(p.nombres('#results-container'), ['Libre']);
+  assert.equal(p.obtener('#results-count').textContent, '1 pesqueros');
+});
+
+test('ahora se combina con búsqueda por punto y todos los selects; limpiar conserva la búsqueda actual', async t => {
+  const lista = [
+    pesqueroPrueba('Objetivo', [{ nombre: 'Playa buscada', restriccion: 2 }, { restriccion: 1 }]),
+    pesqueroPrueba('Otro', [{ restriccion: 1 }], {
+      departamento: 'Montevideo', ambiente: 'Escollera', especies: [], profundidad: 1, enganche: 5
+    })
+  ];
+  const p = pagina(t, responderLista(lista));
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  for (const [selector, valor] of [
+    ['#filtro-departamento', 'Canelones'], ['#filtro-ambiente', 'Playa'],
+    ['#filtro-especie', 'corvina'], ['#filtro-profundidad', '3'], ['#filtro-enganche', '2']
+  ]) p.cambiar(selector, valor);
+  p.cambiar('#search-input', '  playa buscada  ', 'input');
+  assert.deepEqual(p.nombres('#results-container'), ['Objetivo']);
+  p.cambiar('#filtro-profundidad', '4');
+  assert.equal(p.obtener('#results-count').textContent, '0 pesqueros');
+  p.obtener('#btn-limpiar').click();
+  assert.equal(p.obtener('#search-input').value, '  playa buscada  ');
+  assert.deepEqual(p.nombres('#results-container'), ['Objetivo']);
+  assert.equal(p.obtener('#seccion-recomendados').hidden, true);
+  assert.equal(p.obtener(radioPesca('todos')).checked, true);
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, 0);
+  p.cambiar('#search-input', '', 'input');
+  assert.equal(p.obtener('#results-count').textContent, '2 pesqueros');
+  assert.equal(p.obtener('#seccion-recomendados').hidden, false);
+});
+
+test('volver a la pestaña, focus y pageshow reevalúan con la hora actual y conservan las tarjetas visibles', async t => {
+  const p = pagina(t, responderLista(datosPublicados));
+  p.iniciar();
+  await procesar();
+  p.obtener(radioPesca('ahora')).click();
+  p.obtener('#btn-ver-mas').click();
+  p.cambiarVisibilidad(false);
+  assert.equal(p.temporizadores.size, 0);
+  p.fijarFecha('2026-12-08T19:30:00-03:00');
+  assert.equal(p.obtener('#results-count').textContent, '22 pesqueros');
+  p.cambiarVisibilidad(true);
+  assert.equal(p.obtener('#results-count').textContent, '32 pesqueros');
+  assert.equal(p.nombres('#results-container').length, 12);
+  p.fijarFecha('2026-12-09T10:30:00-03:00');
+  p.window.dispatchEvent(new p.window.Event('focus'));
+  assert.equal(p.obtener('#results-count').textContent, '22 pesqueros');
+  assert.equal(p.nombres('#results-container').length, 12);
+  p.window.dispatchEvent(new p.window.Event('pagehide'));
+  assert.equal(p.temporizadores.size, 0);
+  p.fijarFecha('2026-12-09T19:30:00-03:00');
+  p.window.dispatchEvent(new p.window.PageTransitionEvent('pageshow', { persisted: true }));
+  assert.equal(p.obtener('#results-count').textContent, '32 pesqueros');
+  assert.equal(p.nombres('#results-container').length, 12);
+  assert.equal(p.temporizadores.size, 1);
+  const entrada = p.window.history.state.pesquerosEntrada;
+  const guardado = JSON.parse(p.window.sessionStorage.getItem(`pesquerosuy:listado:pesqueros:${entrada}`));
+  assert.equal(guardado.temporada, 'ahora');
+  assert.equal(guardado.cantidadVisible, 12);
+});
+
+test('restaurar ahora desde ficha evalúa disponibilidad vigente después de generar las opciones', async t => {
+  const guardado = { temporada: 'ahora', cantidadVisible: 18, panelAbierto: true,
+    filtros: { 'filtro-departamento': 'Canelones' } };
+  const p = pagina(t, responderLista(datosPublicados), guardado, '2026-12-08T19:30:00-03:00');
+  p.iniciar();
+  assert.equal(p.obtener('#seccion-recomendados').hidden, true);
+  await procesar();
+  const canelones = datosPublicados.filter(p => p.departamento === 'Canelones');
+  assert.equal(p.obtener(radioPesca('ahora')).checked, true);
+  assert.equal(p.obtener('#filtro-departamento').value, 'Canelones');
+  assert.equal(p.obtener('#panel-filtros').hidden, false);
+  assert.equal(p.obtener('#results-count').textContent, `${canelones.length} pesqueros`);
+  assert.equal(p.nombres('#results-container').length, Math.min(18, canelones.length));
+  assert.equal(p.document.querySelectorAll('.disponibilidad-pesca').length, Math.min(18, canelones.length));
+  assert.equal(p.temporizadores.size, 1);
 });

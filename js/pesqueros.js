@@ -10,6 +10,7 @@ let cargandoRecomendados = true;
 let condicionesNoDisponibles = false;
 let consultaRecomendados = 0;
 let temporizadorRecomendados;
+let temporizadorDisponibilidad;
 let recomendadosVigentesHasta = 0;
 let diaRecomendados = '';
 let eventosInicializados = false;
@@ -45,7 +46,13 @@ function generarEstrellas(nivel) {
   return llenas + vacias;
 }
 
-function renderResults(pesqueros, containerId = "results-container") {
+function evaluarDisponibilidad(lista, ahora = new Date()) {
+  if (document.querySelector('input[name="temporada-filtro"]:checked').value !== "ahora") return null;
+  return new Map(lista.map(p => [p, evaluarUbicacionesPesca(p, ahora)
+    .filter(ubicacion => ubicacion.estadoPesca.clase === "habilitada")]));
+}
+
+function renderResults(pesqueros, containerId = "results-container", disponibilidad = null) {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
 
@@ -72,23 +79,38 @@ function renderResults(pesqueros, containerId = "results-container") {
 
 
 
+    const habilitadas = disponibilidad?.get(p);
+    if (habilitadas?.length) {
+      const detalle = document.createElement("p");
+      detalle.className = "disponibilidad-pesca";
+      detalle.textContent = habilitadas.length === 1
+        ? `${habilitadas[0].nombre} · ${habilitadas[0].estadoPesca.texto}`
+        : `${habilitadas.length} puntos habilitados ahora`;
+      card.querySelector(".card-pesquero").appendChild(detalle);
+    }
+
     container.appendChild(card);
   });
 }
 
 
 function updateResults() {
-  const todos = filtrarPesqueros(PESQUEROS_CACHE);
+  const ahora = new Date();
+  // Inclusión, conteo y detalle de las tarjetas usan la misma evaluación.
+  const disponibilidad = evaluarDisponibilidad(PESQUEROS_CACHE, ahora);
+  const todos = filtrarPesqueros(PESQUEROS_CACHE, disponibilidad);
+  const mensaje = mensajeResultados(todos);
 
   document.getElementById("results-container").hidden = false;
-  mostrarEstadoDatos(mensajeResultados()?.mensaje ?? "");
+  mostrarEstadoDatos(mensaje?.mensaje ?? "");
 
-  renderRecomendados();
+  renderRecomendados(ahora);
 
   // Todos los pesqueros
   renderResults(
     todos.slice(0, cantidadVisible),
-    "results-container"
+    "results-container",
+    disponibilidad
   );
 
   document.getElementById("results-count").textContent =
@@ -96,27 +118,46 @@ function updateResults() {
 
   document.getElementById("btn-ver-mas").hidden =
     cantidadVisible >= todos.length;
+  programarActualizacionDisponibilidad(ahora);
+  return mensaje;
 }
 
-function renderRecomendados() {
+function programarActualizacionDisponibilidad(evaluadoEn) {
+  clearTimeout(temporizadorDisponibilidad);
+  if (document.hidden ||
+      document.querySelector('input[name="temporada-filtro"]:checked').value !== "ahora") return;
+  const siguienteMinuto = evaluadoEn.getTime() - evaluadoEn.getTime() % 60000 + 60000;
+  temporizadorDisponibilidad = setTimeout(updateResults, Math.max(0, siguienteMinuto - Date.now()));
+}
+
+function actualizarDisponibilidad() {
+  clearTimeout(temporizadorDisponibilidad);
+  if (!document.hidden &&
+      document.querySelector('input[name="temporada-filtro"]:checked').value === "ahora") {
+    updateResults();
+  }
+}
+
+function renderRecomendados(ahora = new Date()) {
   // Antes de generar las opciones, respetar también los criterios al volver de una ficha.
   const guardado = !estadoRestaurado ? estadoListado.guardado : null;
   const busqueda = typeof guardado?.busqueda === 'string' ? guardado.busqueda : searchTerm;
   const hayBusquedaOFiltros = busqueda.trim() !== '' ||
     [...document.querySelectorAll('#panel-filtros select')].some(select =>
       select.value !== '' || Boolean(guardado?.filtros?.[select.id])) ||
-    (guardado?.temporada ?? document.querySelector('input[name="temporada-filtro"]:checked').value) === '24h';
+    ['24h', 'ahora'].includes(guardado?.temporada ?? document.querySelector('input[name="temporada-filtro"]:checked').value);
   if (Date.now() >= recomendadosVigentesHasta || diaRecomendados !== Temporadas.fechaUruguay()) {
     recomendadosHoy = [];
   }
-  const recomendados = cargandoRecomendados ? [] : filtrarPesqueros(recomendadosHoy).slice(0, 3);
+  const disponibilidad = evaluarDisponibilidad(recomendadosHoy, ahora);
+  const recomendados = cargandoRecomendados ? [] : filtrarPesqueros(recomendadosHoy, disponibilidad).slice(0, 3);
   document.getElementById('seccion-recomendados').hidden = hayBusquedaOFiltros ||
     (!cargandoRecomendados && !condicionesNoDisponibles && recomendados.length === 0);
   document.getElementById('recomendados-carga').hidden = !cargandoRecomendados;
   document.getElementById('recomendados-aviso').hidden = cargandoRecomendados || !condicionesNoDisponibles;
   document.querySelector('.recomendados-nota').hidden = cargandoRecomendados || recomendados.length === 0;
   document.getElementById('recomendados-container').hidden = cargandoRecomendados || recomendados.length === 0;
-  renderResults(recomendados, 'recomendados-container');
+  renderResults(recomendados, 'recomendados-container', disponibilidad);
 }
 
 
@@ -196,7 +237,7 @@ if (!estadoRestaurado) {
     select.value = [...select.options].some(option => option.value === valor) ? valor : "";
   });
   document.querySelectorAll('input[name="temporada-filtro"]').forEach(radio => {
-    radio.checked = radio.value === (guardado?.temporada === "24h" ? "24h" : "todos");
+    radio.checked = radio.value === (["24h", "ahora"].includes(guardado?.temporada) ? guardado.temporada : "todos");
   });
   searchTerm = typeof guardado?.busqueda === "string" ? guardado.busqueda : "";
   document.getElementById("search-input").value = searchTerm;
@@ -258,22 +299,29 @@ document.getElementById("search-input")
     updateResults();
   });
   document.addEventListener('visibilitychange', () => {
+    actualizarDisponibilidad();
     cargarRecomendados(pesqueros, especies);
   });
+  window.addEventListener('focus', actualizarDisponibilidad);
   window.addEventListener('pageshow', evento => {
-    if (evento.persisted) cargarRecomendados(pesqueros, especies);
+    if (evento.persisted) {
+      actualizarDisponibilidad();
+      cargarRecomendados(pesqueros, especies);
+    }
   });
   window.addEventListener('pagehide', () => {
+    clearTimeout(temporizadorDisponibilidad);
     clearTimeout(temporizadorRecomendados);
     consultaRecomendados++;
   });
   eventosInicializados = true;
 }
 
-  updateResults();
+  const resultado = updateResults();
   estadoListado.listo();
   // La lista completa se muestra sin esperar a los servicios meteorológicos.
   cargarRecomendados(pesqueros, especies);
+  return resultado;
 }
 
 async function cargarRecomendados(pesqueros, especies) {
@@ -308,15 +356,15 @@ async function cargarRecomendados(pesqueros, especies) {
 
 
 
-function filtrarPesqueros(lista) {
+function filtrarPesqueros(lista, disponibilidad = evaluarDisponibilidad(lista)) {
   const especie = document.getElementById("filtro-especie").value;
   const ambiente = document.getElementById("filtro-ambiente").value;
   const profundidad = document.getElementById("filtro-profundidad").value;
   const enganche = document.getElementById("filtro-enganche").value;
 
-  const solo24h = document.querySelector(
+  const temporada = document.querySelector(
     'input[name="temporada-filtro"]:checked'
-  ).value === "24h";
+  ).value;
 
   const termino = searchTerm.trim().toLowerCase();
 
@@ -346,8 +394,9 @@ function filtrarPesqueros(lista) {
     const coincideEnganche =
       !enganche || Number(p.enganche) <= Number(enganche);
 
-    const coincideTemporada =
-      !solo24h || ubicaciones.some(u => Number(u.restriccion) === 1);
+    const coincideTemporada = temporada === "ahora"
+      ? disponibilidad.get(p).length > 0
+      : temporada !== "24h" || ubicaciones.some(u => Number(u.restriccion) === 1);
 
     return coincideDepartamento &&
       coincideBusqueda &&
@@ -360,9 +409,9 @@ function filtrarPesqueros(lista) {
 }
 
 
-function mensajeResultados() {
+function mensajeResultados(todos) {
   if (PESQUEROS_CACHE.length === 0) return { mensaje: "No hay pesqueros disponibles." };
-  if (filtrarPesqueros(PESQUEROS_CACHE).length === 0) {
+  if (todos.length === 0) {
     return { mensaje: "No encontramos pesqueros con esos filtros." };
   }
 }
@@ -376,9 +425,8 @@ cargarVistaDatos({
     condicionesNoDisponibles = false;
     renderRecomendados();
     try {
-      await init();
       // Los filtros permanecen visibles incluso cuando no hay coincidencias.
-      return mensajeResultados();
+      return await init();
     } catch (error) {
       cargandoRecomendados = false;
       renderRecomendados();
