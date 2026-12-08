@@ -179,7 +179,7 @@ for (const pesquero of pesqueros) {
   const dom = abrirPlantilla("pesquero.html", true);
   const { document } = dom.window;
   document.documentElement.setAttribute("data-ficha-estatica", "");
-  ejecutar(dom, "datos", "pesquero");
+  ejecutar(dom, "datos", "disponibilidad-pesca", "pesquero");
   ejecutarRender(dom, "renderPesquero", pesquero, especiesPorId);
   const titulo = `Dónde pescar en ${pesquero.nombre}`;
   document.querySelector("h1").textContent = titulo;

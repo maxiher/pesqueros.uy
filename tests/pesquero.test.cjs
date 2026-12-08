@@ -88,6 +88,7 @@ function pagina(t, { movil = false, fecha = '2027-01-15T12:00:00-03:00' } = {}) 
   };
   const contexto = dom.getInternalVMContext();
   vm.runInContext(leer('js/datos.js'), contexto);
+  vm.runInContext(leer('js/disponibilidad-pesca.js'), contexto);
   vm.runInContext(leer('js/pesquero.js'), contexto);
   const ejecutar = codigo => vm.runInContext(codigo, contexto);
   function estado(restriccion, departamento, instante, horarios) {
