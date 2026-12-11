@@ -4,10 +4,14 @@
   if (!video) return;
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = window.matchMedia('(min-width: 901px)');
+  const source = video.querySelector('source');
+  const shouldPlay = () => desktop.matches && !motion.matches;
   const hideVideo = () => video.classList.remove('is-playing');
 
   video.addEventListener('playing', () => {
-    if (!motion.matches && !video.paused) video.classList.add('is-playing');
+    if (shouldPlay() && !video.paused) video.classList.add('is-playing');
+    else video.pause();
   });
   video.addEventListener('pause', hideVideo);
   video.addEventListener('error', hideVideo);
@@ -15,11 +19,20 @@
 
   async function updatePlayback() {
     hideVideo();
-    if (motion.matches) {
+    if (!shouldPlay()) {
       video.pause();
+      if (source.hasAttribute('src')) {
+        source.removeAttribute('src');
+        video.load();
+      }
       return;
     }
 
+    // No hay src en el HTML: en móvil ni el parser ni play() piden el MP4.
+    if (!source.hasAttribute('src')) {
+      source.src = source.dataset.src;
+      video.load();
+    }
     video.muted = true;
     try {
       await video.play();
@@ -30,7 +43,54 @@
   }
 
   motion.addEventListener('change', updatePlayback);
+  desktop.addEventListener('change', updatePlayback);
   updatePlayback();
+})();
+
+// Selección editorial independiente de las recomendaciones meteorológicas.
+(() => {
+  const mobile = window.matchMedia('(max-width: 600px)');
+  const grid = document.getElementById('pesqueros-destacados');
+  const status = document.getElementById('estado-destacados');
+  let started = false;
+
+  async function loadFeatured() {
+    if (!mobile.matches || started) return;
+    started = true;
+    try {
+      const pesqueros = await cargarJSON('./data/pesqueros.json');
+      const selection = ['atlantida', 'la-paloma'].map(slug =>
+        pesqueros.find(pesquero => pesquero.slug === slug));
+      if (selection.some(pesquero => !pesquero)) throw new Error('Selección incompleta');
+
+      const cards = selection.map(pesquero => {
+        const card = document.createElement('a');
+        card.className = 'featured-card';
+        card.href = rutaFicha('pesquero', pesquero.slug);
+        const image = document.createElement('img');
+        image.src = pesquero.portada;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.width = 400;
+        image.height = 200;
+        const title = document.createElement('h3');
+        title.textContent = pesquero.nombre;
+        const department = document.createElement('p');
+        department.textContent = pesquero.departamento;
+        card.append(image, title, department);
+        return card;
+      });
+      grid.replaceChildren(...cards);
+      status.hidden = true;
+    } catch {
+      status.textContent = 'No pudimos cargar esta selección. Podés ver todos los pesqueros en el listado.';
+    } finally {
+      grid.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  mobile.addEventListener('change', loadFeatured);
+  loadFeatured();
 })();
 
 // TEMPORAL

@@ -168,6 +168,13 @@ html {
     font-size:1.4rem;
 }
 
+.hero-cta,
+.guide-icon,
+.home-mobile-label,
+.home-featured {
+    display: none;
+}
+
 section{
     margin-bottom:80px;
 }
@@ -537,7 +544,7 @@ h2{
 
 
 
-@media(max-width:900px){
+@media (min-width: 601px) and (max-width: 900px) {
 
     .home-page .hero {
         height: auto;
@@ -595,4 +602,388 @@ h2{
         padding: 20px;
     }
 
+}
+
+/* La home compacta conserva las tarjetas y el hero de escritorio desde 601 px. */
+@media (max-width: 600px) {
+    .home-page {
+        background: #f1f6f7;
+        color: #12313e;
+    }
+
+    .home-page .container {
+        width: calc(100% - 36px);
+        margin-bottom: 14px;
+    }
+
+    .home-page .hero {
+        min-height: 340px;
+        height: auto;
+        padding: 92px 22px 30px;
+        margin-bottom: 14px;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .home-page .hero::after,
+    .home-page .hero-explore,
+    .home-page .hero-video {
+        display: none;
+    }
+
+    .home-page .hero::before {
+        background: rgba(0, 25, 38, .6);
+    }
+
+    .home-page .hero-overlay {
+        width: 100%;
+        padding: 0;
+        text-shadow: none;
+    }
+
+    .home-page .hero h1 {
+        max-width: 420px;
+        font-size: clamp(2rem, 10vw, 2.625rem);
+        line-height: 1.08;
+        letter-spacing: -.025em;
+        font-weight: 700;
+    }
+
+    .home-page .hero p {
+        max-width: 420px;
+        margin-top: 18px;
+        font-size: .9375rem;
+        line-height: 1.5;
+        color: #e2edf0;
+    }
+
+    .home-page .hero-title-ending {
+        display: block;
+    }
+
+    .home-page .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 48px;
+        max-width: 100%;
+        margin-top: 24px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #8de1e8;
+        color: #123e4d;
+        text-decoration: none;
+        font-size: .9375rem;
+        font-weight: 650;
+    }
+
+    .home-page .hero-cta:focus-visible,
+    .home-page .featured-header a:focus-visible,
+    .home-page .featured-card:focus-visible {
+        outline: 3px solid #227c9d;
+        outline-offset: 4px;
+    }
+
+    .home-page .explore-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .home-page .guide-pesqueros,
+    .home-page .guide-image {
+        display: none;
+    }
+
+    .home-page .guide-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: 50px;
+        padding: 10px 8px;
+        border: 1px solid #cddfe5;
+        border-radius: 11px;
+        background: #fff;
+        color: #12313e;
+    }
+
+    .home-page .guide-pesqueros {
+        display: none;
+    }
+
+    .home-page .guide-icon {
+        display: block;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        color: #1c6c80;
+    }
+
+    .home-page .guide-card h3 {
+        margin: 0;
+        text-align: left;
+        font-size: clamp(.75rem, 3.6vw, .9375rem);
+        line-height: 1.25;
+    }
+
+    .home-page .conditions-panel {
+        padding: 10px 12px 13px;
+        background: #fff;
+        border: 1px solid #cddfe5;
+        border-radius: 13px;
+    }
+
+    .home-page .conditions-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #dbe8ec;
+    }
+
+    .home-page .conditions-header h2 {
+        font-size: clamp(1rem, 4.7vw, 1.25rem);
+        line-height: 1.2;
+    }
+
+    .home-page .weather-zone {
+        width: auto;
+    }
+
+    .home-page .weather-zone select {
+        width: 106px;
+        min-height: 36px;
+        padding: 6px 5px;
+        border-color: #dbe8ec;
+        background: #edf5f7;
+        color: #12313e;
+        font-size: .75rem;
+        font-weight: 600;
+    }
+
+    /* Se conserva la referencia también como descripción accesible del selector. */
+    .home-page .weather-zone label,
+    .home-page .weather-reference,
+    .home-page #weather-condition {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        clip-path: inset(50%);
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .home-page .info-grid {
+        grid-template-columns: .8fr 1.15fr 1.2fr;
+        gap: 0;
+    }
+
+    .home-page .info-grid > .card {
+        min-width: 0;
+        min-height: 43px;
+        padding: 0 10px;
+        background: transparent;
+        color: #12313e;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .home-page .info-grid > .card:first-child {
+        padding-left: 0;
+    }
+
+    .home-page .info-grid > .card:last-child {
+        padding-right: 0;
+    }
+
+    .home-page .info-grid > .card + .card {
+        border-left: 1px solid #dbe8ec;
+    }
+
+    .home-page .info-grid > .card::before,
+    .home-page .info-grid > .card::after,
+    .home-page #weather-icon,
+    .home-page #wind-arrow,
+    .home-page #moon-icon,
+    .home-page .home-desktop-label,
+    .home-page .alert-box {
+        display: none;
+    }
+
+    .home-page .home-mobile-label {
+        display: inline;
+    }
+
+    .home-page .card h3 {
+        margin-bottom: 5px;
+        color: #5d7884;
+        font-size: .75rem;
+        font-weight: 400;
+    }
+
+    .home-page .weather-content,
+    .home-page .wind-content,
+    .home-page .moon-content {
+        min-height: 0;
+        align-items: flex-start;
+        text-align: left;
+        gap: 4px;
+    }
+
+    .home-page .wind-content {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: baseline;
+        flex-wrap: wrap;
+        column-gap: 3px;
+        row-gap: 0;
+    }
+
+    .home-page .wind-direction-group::after {
+        content: "·";
+        font-weight: 700;
+    }
+
+    .home-page .wind-direction-group {
+        gap: 3px;
+    }
+
+    .home-page .info-grid #temperature,
+    .home-page #wind-direction,
+    .home-page .info-grid .wind-speed,
+    .home-page #fase-lunar {
+        color: #12313e;
+        font-size: .8125rem;
+        font-weight: 650;
+        line-height: 1.35;
+    }
+
+    .home-page .wind-speed {
+        white-space: nowrap;
+    }
+
+    .home-page #estado-meteorologia:not([hidden]) {
+        width: 100%;
+        min-height: 0;
+        margin: 12px 0 0;
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .home-page #estado-meteorologia .estado-datos__texto {
+        font-size: .8125rem;
+    }
+
+    .home-page #estado-meteorologia .estado-datos__spinner {
+        width: 20px;
+        height: 20px;
+    }
+
+    .home-page #estado-meteorologia .estado-datos__pez,
+    .home-page #estado-meteorologia .estado-datos__icono {
+        display: none;
+    }
+
+    .home-page #estado-meteorologia .estado-datos__titulo {
+        font-size: 1rem;
+    }
+
+    .home-page .home-featured {
+        display: block;
+        margin-top: 14px;
+        margin-bottom: 24px;
+    }
+
+    .home-page .featured-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .home-page .featured-header h2 {
+        margin: 0;
+        font-size: clamp(1rem, 4.7vw, 1.25rem);
+        line-height: 1.25;
+    }
+
+    .home-page .featured-header a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+        min-height: 44px;
+        color: #1c6c80;
+        font-size: .8125rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .home-page .featured-header a span {
+        font-size: 1.6rem;
+        font-weight: 400;
+    }
+
+    .home-page .featured-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .home-page .featured-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #cddfe5;
+        border-radius: 12px;
+        background: #fff;
+        color: #12313e;
+        text-decoration: none;
+    }
+
+    .home-page .featured-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+    }
+
+    .home-page .featured-card h3 {
+        margin: 7px 9px 0;
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+
+    .home-page .featured-card p {
+        margin: 0 9px 7px;
+        color: #5d7884;
+        font-size: .8125rem;
+        line-height: 1.4;
+    }
+
+    .home-page #estado-destacados {
+        color: #5d7884;
+        font-size: .875rem;
+        line-height: 1.5;
+    }
+
+    .home-page .footer-nav ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 12px;
+    }
+
+    .home-page .footer-nav a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }

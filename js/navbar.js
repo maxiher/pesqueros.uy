@@ -55,39 +55,60 @@ document.addEventListener("DOMContentLoaded", () => {
         // Lógica de apertura/cierre
         const menuToggle = navbarContainer.querySelector('.menu-toggle');
         const navMenu = navbarContainer.querySelector('.nav-menu');
+        const mobileMenu = window.matchMedia('(max-width: 900px)');
+        const header = navbarContainer.querySelector('.main-header');
+        const hero = document.body.classList.contains('home-page')
+            ? document.querySelector('.hero')
+            : null;
+        const heroContent = hero ? [...hero.querySelectorAll('.hero-overlay, .hero-explore')]
+            .map(node => ({ node, wasInert: node.hasAttribute('inert') })) : [];
+        let scrollThreshold = 0;
+
+        const syncHeroMenu = () => {
+            const overHero = Boolean(hero && mobileMenu.matches &&
+                menuToggle.getAttribute('aria-expanded') === 'true' &&
+                !header.classList.contains('nav-scrolled'));
+            header.classList.toggle('home-menu-on-hero', overHero);
+            hero?.classList.toggle('hero-menu-open', overHero);
+            heroContent.forEach(({ node, wasInert }) => {
+                node.toggleAttribute('inert', overHero || wasInert);
+            });
+            if (overHero) {
+                header.style.setProperty('--hero-menu-height', `${Math.max(0, scrollThreshold - window.scrollY)}px`);
+            } else {
+                header.style.removeProperty('--hero-menu-height');
+            }
+        };
 
         const setMenuOpen = (open) => {
             menuToggle.classList.toggle('active', open);
             navMenu.classList.toggle('active', open);
             menuToggle.setAttribute('aria-expanded', String(open));
             menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+            syncHeroMenu();
         };
 
         menuToggle.addEventListener('click', () => {
             setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
         });
 
-        navbarContainer.addEventListener('keydown', (event) => {
+        document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && menuToggle.classList.contains('active')) {
                 setMenuOpen(false);
                 menuToggle.focus();
             }
         });
 
-        const mobileMenu = window.matchMedia('(max-width: 900px)');
         mobileMenu.addEventListener('change', () => setMenuOpen(false));
-
-        const header = navbarContainer.querySelector('.main-header');
-        const hero = document.body.classList.contains('home-page')
-            ? document.querySelector('.hero')
-            : null;
+        navMenu.addEventListener('click', event => {
+            if (event.target.closest('a')) setMenuOpen(false);
+        });
 
         if (!hero) {
             header.classList.add('nav-scrolled');
             return;
         }
 
-        let scrollThreshold = 0;
         let framePending = false;
         let scrolled;
 
@@ -97,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 header.classList.toggle('nav-scrolled', nextScrolled);
                 scrolled = nextScrolled;
             }
+            syncHeroMenu();
         };
 
         const measureThreshold = () => {

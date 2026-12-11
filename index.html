@@ -34,15 +34,21 @@
     <section class="hero">
 
         <video class="hero-video" muted loop playsinline preload="none" poster="Fotos/General/hero.webp" aria-hidden="true" tabindex="-1">
-            <source src="video/hero.mp4?v=2" type="video/mp4">
+            <source data-src="video/hero.mp4?v=2" type="video/mp4">
         </video>
 
         <div class="hero-overlay">
-            <h1>Pesqueros de Uruguay</h1>
+            <h1>¿Dónde pescar <span class="hero-title-ending">en Uruguay?</span></h1>
 
             <p>
-                Información de pescadores, para pescadores.
+                Encontrá lugares en la costa, sus accesos y las especies que podés pescar.
             </p>
+            <a class="hero-cta" href="pesqueros.html">
+                Explorar pesqueros
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M4 12h16m-7-7 7 7-7 7" />
+                </svg>
+            </a>
         </div>
 
         <a class="hero-explore" href="#explorar" aria-label="Explorar el sitio">
@@ -59,7 +65,7 @@
 
     <div class="explore-grid">
 
-        <a href="pesqueros.html" class="guide-card">
+        <a href="pesqueros.html" class="guide-card guide-pesqueros">
             <div class="guide-image">
                 <img src="Fotos/pesqueros/MuellePiedraLisa.webp" alt="" loading="lazy">
             </div>
@@ -67,6 +73,10 @@
         </a>
 
         <a href="especies.html" class="guide-card">
+            <svg class="guide-icon" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m3 11 8 6-8 6V11Zm8 6 9-8h11l9 8-9 8H20l-9-8Z" />
+                <circle cx="30" cy="15" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
             <div class="guide-image">
                 <img src="Fotos/General/especiesCardIndex.webp" alt="" loading="lazy">
             </div>
@@ -74,6 +84,9 @@
         </a>
 
         <a href="tecnicas.html" class="guide-card">
+            <svg class="guide-icon" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M24 7v17a9 9 0 0 1-18 0v-5l5 4M20 3h4v5h-4z" />
+            </svg>
             <div class="guide-image">
                 <img src="Fotos/General/cardTyE.webp" alt="" loading="lazy">
             </div>
@@ -86,61 +99,62 @@
 
     <!-- INFORMACIÓN DEL DÍA -->
 
-    <section class="container">
-        <div class="conditions-header">
-            <h2>Condiciones hoy</h2>
-            <div class="weather-zone">
-                <label for="zona-clima">Zona costera</label>
-                <select id="zona-clima" aria-describedby="referencia-clima">
-                    <option value="Montevideo">Montevideo</option>
-                    <option value="Canelones">Canelones</option>
-                    <option value="Maldonado">Maldonado</option>
-                    <option value="Rocha">Rocha</option>
-                </select>
-            </div>
-        </div>
-
-        <p id="referencia-clima" class="weather-reference"></p>
-
-        <div class="info-grid" data-weather="neutral">
-
-            <div class="card">
-                <h3>Clima</h3>
-
-                <div class="weather-content">
-                    <span id="weather-icon">--</span>
-                    <strong id="weather-condition">--</strong>
-                    <span id="temperature">--°C</span>
+    <section class="container conditions-section" aria-labelledby="conditions-title">
+        <div class="conditions-panel">
+            <div class="conditions-header">
+                <h2 id="conditions-title">Condiciones hoy</h2>
+                <div class="weather-zone">
+                    <label for="zona-clima">Zona costera</label>
+                    <select id="zona-clima" aria-describedby="referencia-clima">
+                        <option value="Montevideo">Montevideo</option>
+                        <option value="Canelones">Canelones</option>
+                        <option value="Maldonado">Maldonado</option>
+                        <option value="Rocha">Rocha</option>
+                    </select>
                 </div>
             </div>
 
-            <div class="card">
-                <h3>Viento</h3>
+            <p id="referencia-clima" class="weather-reference"></p>
 
-                <div class="wind-content">
-                    <div class="wind-direction-group">
-                        <strong id="wind-direction">--</strong>
-                        <span id="wind-arrow" class="wind-arrow">↑</span>
+            <div class="info-grid" data-weather="neutral">
+
+                <div class="card">
+                    <h3>Clima</h3>
+
+                    <div class="weather-content">
+                        <span id="weather-icon">--</span>
+                        <strong id="weather-condition">--</strong>
+                        <span id="temperature">--°C</span>
                     </div>
-
-                    <span class="wind-speed">
-                        <span id="wind-speed">--</span> km/h
-                    </span>
                 </div>
-            </div>
 
-            <div class="card">
-                <h3>Fase Lunar</h3>
+                <div class="card">
+                    <h3>Viento</h3>
 
-                <div class="moon-content">
-                    <span id="moon-icon"></span>
-                    <strong id="fase-lunar">Cargando...</strong>
+                    <div class="wind-content">
+                        <div class="wind-direction-group">
+                            <strong id="wind-direction">--</strong>
+                            <span id="wind-arrow" class="wind-arrow">↑</span>
+                        </div>
+
+                        <span class="wind-speed">
+                            <span id="wind-speed">--</span> km/h
+                        </span>
+                    </div>
                 </div>
-            </div>
 
+                <div class="card">
+                    <h3><span class="home-desktop-label">Fase Lunar</span><span class="home-mobile-label">Luna</span></h3>
+
+                    <div class="moon-content">
+                        <span id="moon-icon"></span>
+                        <strong id="fase-lunar">Cargando...</strong>
+                    </div>
+                </div>
+
+            </div>
+            <div id="estado-meteorologia" role="status" aria-live="polite" hidden></div>
         </div>
-        <div id="estado-meteorologia" role="status" aria-live="polite" hidden></div>
-
 
 
         <div class="alert-box">
@@ -152,6 +166,15 @@
 
         </div>
 
+    </section>
+
+    <section class="container home-featured" aria-labelledby="featured-title">
+        <div class="featured-header">
+            <h2 id="featured-title">Pesqueros para explorar</h2>
+            <a href="pesqueros.html">Ver todos <span aria-hidden="true">›</span></a>
+        </div>
+        <div class="featured-grid" id="pesqueros-destacados" aria-busy="true"></div>
+        <p id="estado-destacados" role="status" aria-live="polite">Cargando pesqueros…</p>
     </section>
 
 
