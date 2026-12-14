@@ -34,6 +34,8 @@ html {
 .hero-overlay {
     opacity: var(--hero-text-opacity, 1);
     transform: translateY(var(--hero-text-y, 0px));
+    /* El recorte también excluye la parte oculta de las áreas de clic. */
+    clip-path: inset(var(--hero-content-clip-top, -100%) -100% -100%);
 }
 
 /* Reducir efectos en móviles y para usuarios

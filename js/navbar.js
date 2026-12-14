@@ -61,12 +61,14 @@ document.addEventListener("DOMContentLoaded", () => {
             ? document.querySelector('.hero')
             : null;
         const heroTitle = hero?.querySelector('h1');
+        const heroOverlay = hero?.querySelector('.hero-overlay');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const heroContent = hero ? [...hero.querySelectorAll('.hero-overlay, .hero-explore')]
             .map(node => ({ node, wasInert: node.hasAttribute('inert') })) : [];
         let scrollThreshold = 0;
         let titleFadeStart = 0;
         let titleFadeEnd = 0;
+        let navbarBottom = 0;
 
         const syncHeroMenu = () => {
             const overHero = Boolean(hero && mobileMenu.matches &&
@@ -117,6 +119,10 @@ document.addEventListener("DOMContentLoaded", () => {
         let scrolled;
 
         const updateScrollState = () => {
+            // El borde visual incluye el parallax de escritorio, sin mover el contenido.
+            const contentClipTop = heroOverlay
+                ? navbarBottom - heroOverlay.getBoundingClientRect().top
+                : 0;
             const nextScrolled = window.scrollY >= scrollThreshold;
             if (nextScrolled !== scrolled) {
                 header.classList.toggle('nav-scrolled', nextScrolled);
@@ -130,11 +136,16 @@ document.addEventListener("DOMContentLoaded", () => {
                         Math.max(1, titleFadeEnd - titleFadeStart)));
                 hero.style.setProperty('--hero-title-opacity', String(opacity));
             }
+            if (heroOverlay) {
+                heroOverlay.style.setProperty('--hero-content-clip-top', `${contentClipTop}px`);
+            }
             syncHeroMenu();
         };
 
         const measureThreshold = () => {
-            const navbarHeight = header.getBoundingClientRect().height;
+            const navbarRect = header.getBoundingClientRect();
+            const navbarHeight = navbarRect.height;
+            navbarBottom = navbarRect.bottom;
             scrollThreshold = hero.getBoundingClientRect().bottom + window.scrollY
                 - navbarHeight;
             if (heroTitle) {
@@ -151,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
             updateScrollState();
         };
 
-        // En scroll solo se compara la posición; no se vuelve a medir el layout.
+        // Se reutiliza la medición de la navbar dentro del mismo frame de scroll.
         window.addEventListener('scroll', () => {
             if (framePending) return;
             framePending = true;
