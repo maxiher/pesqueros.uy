@@ -19,6 +19,7 @@ cargarVistaDatos({
 
             card.innerHTML = `
                 <img
+                    loading="lazy"
                     src="${tecnica.portada}"
                     alt="${tecnica.nombre}"
                     class="card-tecnica-img"
@@ -41,7 +42,7 @@ cargarVistaDatos({
 
             contenedor.appendChild(card);
         });
-
+    priorizarImagenesVisibles(contenedor);
 
   }
 });
