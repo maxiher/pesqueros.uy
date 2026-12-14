@@ -162,6 +162,20 @@ document.addEventListener("DOMContentLoaded", () => {
             updateScrollState();
         };
 
+        const heroCta = hero.querySelector('.hero-cta');
+        heroCta?.addEventListener('focus', () => {
+            // El foco del puntero no debe mover el enlace durante un clic o toque.
+            if (!heroCta.matches(':focus-visible')) return;
+            const style = window.getComputedStyle(heroCta);
+            const focusOutset = Math.max(0, (parseFloat(style.outlineWidth) || 0) +
+                (parseFloat(style.outlineOffset) || 0));
+            const hiddenTop = navbarBottom + focusOutset - heroCta.getBoundingClientRect().top;
+            if (hiddenTop <= 0) return;
+            // Revelar el foco de inmediato, también con movimiento reducido.
+            window.scrollBy({ top: -Math.ceil(hiddenTop), behavior: 'instant' });
+            updateScrollState();
+        });
+
         // Se reutiliza la medición de la navbar dentro del mismo frame de scroll.
         window.addEventListener('scroll', () => {
             if (framePending) return;
