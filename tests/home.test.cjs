@@ -9,6 +9,7 @@ const datos = JSON.parse(leer('data/pesqueros.json'));
 const terminar = () => new Promise(resolve => setImmediate(resolve));
 
 async function pagina(t, { ancho = 390, reducido = false, estaticas = false,
+  geometria = { tituloY: 96, tituloAlto: 84, navbarAlto: 68 },
   fetch = async () => ({ ok: true, json: async () => datos }),
   consultar = async () => ({ current: { temperature_2m: 21, wind_speed_10m: 16,
     wind_direction_10m: 135, weather_code: 0, is_day: 1 } }) } = {}) {
@@ -55,9 +56,14 @@ async function pagina(t, { ancho = 390, reducido = false, estaticas = false,
   window.ResizeObserver = class { observe() {} disconnect() {} };
   const rect = bottom => ({ top: 0, left: 0, width, height: bottom, bottom, right: width });
   document.querySelector('.hero').getBoundingClientRect = () => ({ ...rect(340), top: -scroll, bottom: 340 - scroll });
+  const titulo = document.querySelector('.hero h1');
+  const overlay = document.querySelector('.hero-overlay');
+  Object.defineProperty(titulo, 'offsetParent', { get: () => overlay });
+  Object.defineProperty(overlay, 'offsetTop', { get: () => geometria.tituloY });
+  titulo.getBoundingClientRect = () => ({ ...rect(geometria.tituloAlto), top: geometria.tituloY - scroll });
   const originalRect = window.HTMLElement.prototype.getBoundingClientRect;
   window.HTMLElement.prototype.getBoundingClientRect = function () {
-    return this.classList.contains('main-header') ? rect(68) : originalRect.call(this);
+    return this.classList.contains('main-header') ? rect(geometria.navbarAlto) : originalRect.call(this);
   };
   Object.defineProperty(window, 'scrollY', { get: () => scroll });
   window.fetch = fetch;
@@ -144,6 +150,61 @@ test('el menú abierto pasa a sólido al salir del hero y se limpia al entrar en
   p.ancho(1440);
   assert.equal(p.obtener('.menu-toggle').getAttribute('aria-expanded'), 'false');
   assert.equal(p.obtener('.hero-overlay').hasAttribute('inert'), false);
+});
+
+test('el H1 desaparece antes de la navbar, se recupera al subir y conserva su opacidad al cerrar el menú', async t => {
+  const p = await pagina(t);
+  const opacidad = () => Number(p.obtener('.hero').style.getPropertyValue('--hero-title-opacity'));
+  assert.equal(opacidad(), 1);
+  await p.desplazar(10);
+  const intermedia = opacidad();
+  assert.ok(intermedia > 0 && intermedia < 1);
+  p.obtener('.menu-toggle').click();
+  p.obtener('.menu-toggle').click();
+  assert.equal(opacidad(), intermedia);
+  await p.desplazar(22);
+  assert.equal(opacidad(), 0);
+  assert.equal(p.obtener('.main-header').classList.contains('nav-scrolled'), false);
+  await p.desplazar(10);
+  assert.equal(opacidad(), intermedia);
+  await p.desplazar(0);
+  assert.equal(opacidad(), 1);
+});
+
+test('el rango del H1 se adapta a su posición, tamaño y altura de navbar al redimensionar', async t => {
+  const geometria = { tituloY: 260, tituloAlto: 120, navbarAlto: 80 };
+  const p = await pagina(t, { ancho: 1440, geometria });
+  const opacidad = () => Number(p.obtener('.hero').style.getPropertyValue('--hero-title-opacity'));
+  await p.desplazar(40);
+  assert.equal(opacidad(), 1);
+  await p.desplazar(130);
+  assert.ok(opacidad() > 0 && opacidad() < 1);
+  await p.desplazar(173);
+  assert.equal(opacidad(), 0);
+  Object.assign(geometria, { tituloY: 96, tituloAlto: 84, navbarAlto: 68 });
+  p.ancho(390);
+  p.window.dispatchEvent(new p.window.Event('resize'));
+  await p.desplazar(22);
+  assert.equal(opacidad(), 0);
+  await p.desplazar(0);
+  assert.equal(opacidad(), 1);
+});
+
+test('con movimiento reducido el H1 se oculta antes del logo sin opacidades intermedias', async t => {
+  const p = await pagina(t, { reducido: true });
+  const opacidad = () => Number(p.obtener('.hero').style.getPropertyValue('--hero-title-opacity'));
+  await p.desplazar(10);
+  assert.equal(opacidad(), 1);
+  await p.desplazar(22);
+  assert.equal(opacidad(), 0);
+  await p.desplazar(10);
+  assert.equal(opacidad(), 1);
+  p.movimiento(false);
+  assert.ok(opacidad() > 0 && opacidad() < 1);
+  p.movimiento(true);
+  assert.equal(opacidad(), 1);
+  await p.desplazar(0);
+  assert.equal(opacidad(), 1);
 });
 
 for (const estaticas of [false, true]) {

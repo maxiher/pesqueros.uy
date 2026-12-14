@@ -160,6 +160,7 @@ html {
 .hero h1{
     color:white;
     font-size:4rem;
+    opacity: var(--hero-title-opacity, 1);
 }
 
 .hero p{

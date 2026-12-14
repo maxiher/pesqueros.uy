@@ -60,9 +60,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const hero = document.body.classList.contains('home-page')
             ? document.querySelector('.hero')
             : null;
+        const heroTitle = hero?.querySelector('h1');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const heroContent = hero ? [...hero.querySelectorAll('.hero-overlay, .hero-explore')]
             .map(node => ({ node, wasInert: node.hasAttribute('inert') })) : [];
         let scrollThreshold = 0;
+        let titleFadeStart = 0;
+        let titleFadeEnd = 0;
 
         const syncHeroMenu = () => {
             const overHero = Boolean(hero && mobileMenu.matches &&
@@ -118,12 +122,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 header.classList.toggle('nav-scrolled', nextScrolled);
                 scrolled = nextScrolled;
             }
+            if (heroTitle) {
+                // Sin transición temporal: la opacidad sigue al scroll en ambos sentidos.
+                const opacity = reducedMotion.matches
+                    ? Number(window.scrollY < titleFadeEnd)
+                    : Math.max(0, Math.min(1, (titleFadeEnd - window.scrollY) /
+                        Math.max(1, titleFadeEnd - titleFadeStart)));
+                hero.style.setProperty('--hero-title-opacity', String(opacity));
+            }
             syncHeroMenu();
         };
 
         const measureThreshold = () => {
+            const navbarHeight = header.getBoundingClientRect().height;
             scrollThreshold = hero.getBoundingClientRect().bottom + window.scrollY
-                - header.getBoundingClientRect().height;
+                - navbarHeight;
+            if (heroTitle) {
+                // La posición de layout excluye el parallax de escritorio, que solo
+                // desplaza el título hacia abajo: así desaparece antes de la navbar.
+                let titleTop = 0;
+                for (let node = heroTitle; node; node = node.offsetParent) {
+                    titleTop += node.offsetTop;
+                }
+                const fadeDistance = Math.min(navbarHeight, heroTitle.getBoundingClientRect().height);
+                titleFadeEnd = titleTop - navbarHeight * 1.1;
+                titleFadeStart = Math.max(0, titleFadeEnd - fadeDistance);
+            }
             updateScrollState();
         };
 
@@ -140,10 +164,12 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener('resize', measureThreshold);
         window.addEventListener('load', measureThreshold, { once: true });
         window.addEventListener('pageshow', measureThreshold);
+        reducedMotion.addEventListener('change', measureThreshold);
 
         const resizeObserver = new ResizeObserver(measureThreshold);
         resizeObserver.observe(hero);
         resizeObserver.observe(header);
+        if (heroTitle) resizeObserver.observe(heroTitle);
         measureThreshold();
     }
 });
