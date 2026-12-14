@@ -52,6 +52,11 @@
   const mobile = window.matchMedia('(max-width: 600px)');
   const grid = document.getElementById('pesqueros-destacados');
   const status = document.getElementById('estado-destacados');
+  // Solo estas tarjetas usan miniaturas; las portadas de las fichas no cambian.
+  const portadasDestacadas = {
+    atlantida: 'Fotos/pesqueros/destacados/PiedraLisa',
+    'la-paloma': 'Fotos/pesqueros/destacados/laPaloma'
+  };
   let started = false;
 
   async function loadFeatured() {
@@ -68,9 +73,14 @@
         card.className = 'featured-card';
         card.href = rutaFicha('pesquero', pesquero.slug);
         const image = document.createElement('img');
+        image.loading = 'lazy';
+        // Dos columnas, 36 px de márgenes, 10 px de gap y 4 px de bordes.
+        image.sizes = '(max-width: 600px) calc(50vw - 25px), 0px';
+        image.srcset = [192, 384, 576, 864]
+          .map(ancho => `${portadasDestacadas[pesquero.slug]}-${ancho}.webp ${ancho}w`)
+          .join(', ');
         image.src = pesquero.portada;
         image.alt = '';
-        image.loading = 'lazy';
         image.width = 400;
         image.height = 200;
         const title = document.createElement('h3');

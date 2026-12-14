@@ -18,6 +18,7 @@ function crearCardEspecie(especie) {
   card.classList.add("card-especie");
   card.innerHTML = `
     <img
+      loading="lazy"
       src="${especie.imagen}"
       alt="${especie.nombre_comun}"
       class="card-especie-img"
@@ -65,6 +66,7 @@ function renderizarEspecies() {
   especiesFiltradas.forEach(especie => {
     contenedor.appendChild(crearCardEspecie(especie));
   });
+  priorizarImagenesVisibles(contenedor);
 }
 
 function actualizarBusqueda() {

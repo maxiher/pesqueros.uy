@@ -72,6 +72,17 @@ function mostrarEstadoDatos(mensaje, reintentar, enlace, tipo = reintentar ? "er
   }
 }
 
+// El cargador muestra el listado antes del próximo frame. Medir entonces permite
+// priorizar las imágenes visibles sin fijar una cantidad por breakpoint.
+function priorizarImagenesVisibles(contenedor) {
+  requestAnimationFrame(() => {
+    contenedor.querySelectorAll('img[loading="lazy"]').forEach(imagen => {
+      const { top, bottom } = imagen.getBoundingClientRect();
+      if (top < window.innerHeight && bottom > 0) imagen.loading = "eager";
+    });
+  });
+}
+
 // La función de página devuelve un mensaje cuando no hay contenido para mostrar.
 function cargarVistaDatos({ cargar, contenido, cargando, error, estado = "estado-datos" }) {
   const contenedores = document.querySelectorAll(contenido);
